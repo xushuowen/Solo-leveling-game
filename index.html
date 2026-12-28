@@ -474,9 +474,60 @@
     .act{font-size:.92rem}
   }
 
+  /* ---------- 倒下回顧：HP 歸零先看完這一題，再復活 / 重來 ---------- */
+  #deathReview{
+    position:fixed;inset:0;z-index:9;display:none;overflow-y:auto;
+    background:rgba(5,3,16,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    padding:calc(14px + var(--top)) 14px calc(14px + var(--bot));
+  }
+  #deathReview.show{display:flex}
+  .death-card{
+    margin:auto;width:min(640px,100%);padding:20px;border-radius:8px;color:#e8e4ff;
+    background:var(--sys-bg);border:1px solid rgba(251,113,133,.65);
+    box-shadow:0 24px 60px rgba(5,2,20,.65),0 0 34px rgba(225,29,72,.35),inset 0 0 24px rgba(56,130,246,.12);
+    animation:deathPop .35s ease-out;
+  }
+  @keyframes deathPop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .death-kicker{font-family:"Cinzel",serif;font-size:.72rem;font-weight:700;letter-spacing:.34em;color:#fda4af}
+  .death-title{font-size:1.95rem;font-weight:900;letter-spacing:.06em;color:#fff;margin-top:4px;
+    text-shadow:0 0 20px rgba(225,29,72,.65)}
+  .death-sub{margin-top:6px;font-size:1rem;line-height:1.65;color:#cbd5f5}
+  .death-qbox{margin-top:14px;border-top:1px solid rgba(125,211,252,.3);padding-top:14px}
+  .death-q{margin-top:10px;font-size:1.24rem;font-weight:800;line-height:1.6;color:#fff}
+  .death-opts{display:grid;gap:8px;margin-top:12px}
+  .death-opt{
+    display:flex;align-items:baseline;gap:10px;padding:10px 12px;border-radius:6px;
+    font-size:1.05rem;line-height:1.5;font-weight:600;color:#eef2ff;
+    background:rgba(15,23,42,.65);border:1px solid rgba(125,211,252,.35);
+  }
+  .death-opt b{font-family:"Cinzel",serif;font-size:1.1rem;color:#7dd3fc;flex:0 0 auto}
+  .death-opt.correct{border-color:#34d399;background:rgba(6,78,59,.55)}
+  .death-opt.wrong{border-color:#fb7185;background:rgba(76,5,25,.55)}
+  .death-badge{
+    margin-left:auto;flex:0 0 auto;font-size:.72rem;font-weight:900;letter-spacing:.12em;
+    padding:2px 9px;border-radius:99px;border:1px solid;white-space:nowrap;
+  }
+  .death-badge.ok{color:#6ee7b7;border-color:rgba(52,211,153,.7)}
+  .death-badge.no{color:#fda4af;border-color:rgba(251,113,133,.7)}
+  .death-answer{margin-top:14px;padding:12px 14px;border-radius:6px;
+    background:rgba(76,29,149,.4);border:1px solid rgba(167,139,250,.5)}
+  .death-answer .ans{font-size:1.1rem;font-weight:800;line-height:1.55;color:#fff}
+  .death-answer .ans b{color:#6ee7b7}
+  .death-explain{margin-top:6px;font-size:1rem;line-height:1.7;color:#dbeafe}
+  .death-next{margin-top:14px;font-size:.98rem;line-height:1.65;color:#ddd6fe}
+  .death-next b{color:#fda4af}
+  .death-card .act{width:100%;min-height:58px;margin-top:16px;font-size:1.06rem}
+  @media(max-width:859px){
+    .death-card{padding:16px 14px}
+    .death-title{font-size:1.65rem}
+    .death-q{font-size:1.18rem}
+    .death-opt{font-size:1.02rem;padding:10px}
+  }
+
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .hint::after,.portrait.hit,#hud.shake,.quest.shake-soft,.quest.shake-hard,.soldier{animation:none}
+    .death-card{animation:none}
     .combo-pop{animation-duration:.01s}
     .floater{animation-duration:.01s}
     #levelBanner.show{animation-duration:.01s}
@@ -521,13 +572,14 @@
 <div id="rail" aria-label="章節進度"></div>
 <div id="toast" role="status"></div>
 <div id="levelBanner" aria-hidden="true">LEVEL UP</div>
+<div id="deathReview" role="dialog" aria-modal="true" aria-labelledby="deathTitle"></div>
 
 <main id="chapters"></main>
 
 <script>
 /* ================= 章節與任務資料 ================= */
 var CHAPTERS = [
-  { lv:"LV. 00", title:"從零開始",   body:"系統已選中你。完成每日任務、收集影子士兵——戰鬥中所有行動都要答國考題判定：攻擊、防禦、喝藥水皆然，答對越快效果越好，答錯防禦失敗、藥水效果減半。守衛越強題目越難：影狼出基礎題、石像與騎士出中等題、刺客與君王只出難題和你的錯題。倒下可原地復活一次，第二次倒下就全部重來。捲動前進，把海報一層一層奪回來。", bg:[236,231,221], ink:[34,29,56] },
+  { lv:"LV. 00", title:"從零開始",   body:"系統已選中你。完成每日任務、收集影子士兵——戰鬥中所有行動都要答國考題判定：攻擊、防禦、喝藥水皆然，答對越快效果越好，答錯防禦失敗、藥水效果減半。守衛越強題目越難：影狼出基礎題、石像與騎士出中等題、刺客與君王只出難題和你的錯題。倒下可原地復活一次，第二次倒下就全部重來——倒下時會先攤開那一題的題目、正解與解析，看完再繼續。捲動前進，把海報一層一層奪回來。", bg:[236,231,221], ink:[34,29,56] },
   { lv:"LV. 01", title:"抬起眼",     body:"別人看見你的起點，你要看見自己的終點。目光先到，腳步才跟得上。",                         bg:[217,211,234], ink:[34,29,56] },
   { lv:"LV. 02", title:"王座在望",   body:"王座沒有捷徑，每一階都算數。坐上去之前，先學會站得穩。",                                   bg:[20,26,61],    ink:[240,234,221] },
   { lv:"LV. 03", title:"影之軍團",   body:"熬過的每一天，都會站到你身後。那些沒人看見的努力，最後都成了你的軍團。",                   bg:[44,21,65],    ink:[240,234,221] },
@@ -983,6 +1035,7 @@ var challenge = false;  /* 挑戰模式：計時拚評級 */
 var bestTime = null;    /* 本次開啟頁面內的最佳通關時間（秒） */
 var usedQuestions = {}; /* 本輪已出過的題目索引，避免重複 */
 var finalTime = null;
+var deathReview = null; /* HP 歸零待確認的倒下回顧（看完這一題才復活 / 重來） */
 
 function expMult() { return 1 + cycle; }                       /* 二周目經驗 ×2、三周目 ×3 */
 function scaledHp(q) { return Math.round((q.hp || 0) * (1 + cycle * 0.9)); }
@@ -1004,13 +1057,16 @@ function freshState(keepPlayer) {
   player.qStreak = 0; player.qCorrect = 0; player.qTotal = 0; player.qBest = 0;
   usedQuestions = {};
   deaths = 0; startTime = null; finalTime = null; battleToken++; finaleCollapsed = false;
+  deathReview = null;
+  var deathEl = document.getElementById("deathReview");
+  if (deathEl) deathEl.classList.remove("show");
   quests = QUESTS.map(function (q, i) {
     return { status:"ready", cleared:false, enemyHp:scaledHp(q), maxHp:scaledHp(q), reps:0, busy:false,
              defending:false, defendMult:0.25, stunned:false, attempts:2,
              targetStart:q.type === "train" ? randInt(16, 58) : 42,
              targetWidth:q.type === "train" ? 26 : 16,
              extractStart:performance.now(), gotShadow:false, shadowResult:"", log:"",
-             turn:0, intent:intentFor(i, 0), trainCombo:0, pending:null };
+             turn:0, intent:intentFor(i, 0), trainCombo:0, pending:null, lastReview:null };
   });
 }
 freshState();
@@ -1565,29 +1621,16 @@ function enemyTurn(i, token) {
 
   if (player.hp <= 0) {
     deaths++;
-    if (deaths >= 2) {
-      /* 第二次倒下：復活機會已用完，全部重來（等級、影子、封印、周目全重置；
-         挑戰模式保留模式本身，計時重新開始） */
-      cycle = 0;
-      freshState(false);
-      if (challenge) startTime = Date.now();
-      armyKey = "";
-      SFX.fail(); hurtFlash();
-      renderAll();
-      toast("系統：第二次倒下，全部重來",
-            "復活機會已用完 · 等級、影子與封印全部重置" + (challenge ? " · 挑戰計時重新開始" : ""));
-      main.children[0].scrollIntoView({ behavior: "smooth" });
-      return;
-    }
-    /* 第一次倒下：原地復活，敵人也恢復；之後再倒下就全部重來 */
-    player.hp = Math.round(player.maxHp * 0.55);
-    player.mp = player.maxMp;
-    st.enemyHp = st.maxHp;
-    st.turn = 0; st.intent = intentFor(i, 0);
-    st.log = "你倒下了……系統強制重啟：<b>玩家不允許在此停止。</b>HP 回復 55%，" + q.name +
-             " 也恢復了。<b>復活機會已用完——再倒下一次，全部重來。</b>讀好牠的下一擊預告再上。";
-    toast("系統：玩家已復活", "復活機會已用完 · 再倒下一次全部重來");
+    player.hp = 0;
+    /* 先停在倒下回顧：把這一題的題目、正解與解析攤開給玩家看完，
+       按下確認後才原地復活（第一次）或全部重來（第二次），不直接跳走 */
+    deathReview = { chapter:i, second:deaths >= 2, enemyName:q.name,
+                    damage:total, heavy:heavy, review:st.lastReview || null, at:Date.now() };
+    st.busy = true;
     SFX.fail();
+    renderAll();
+    showDeathReview();
+    return;
   } else {
     st.log += "<br><b>" + q.name + "</b> " + (heavy ? "蓄力重擊落下" : "反擊" + (hits === 2 ? "連擊" : "")) +
               "，你受到 <b>" + total + "</b> 傷害" +
@@ -1597,6 +1640,87 @@ function enemyTurn(i, token) {
   st.busy = false;
   renderAll();
   if (heavy && player.hp > 0) hitFeedback(i, false, true);
+}
+
+/* 倒下回顧畫面：題目、四選項（標你的選擇與正解）、正解與解析 */
+function showDeathReview() {
+  var dr = deathReview, el = document.getElementById("deathReview");
+  if (!dr || !el) return;
+  var r = dr.review;
+  var actionName = r ? { attack:"攻擊", skill:"影刃", domain:"君王領域", defend:"防禦", potion:"藥水回血" }[r.action] : "";
+  var cause;
+  if (!r) cause = dr.enemyName + " 的反擊造成 " + dr.damage + " 傷害，HP 歸零。";
+  else if (r.timeout) cause = actionName + "判定逾時未作答，" + dr.enemyName + " 反擊 " + dr.damage + " 傷害，HP 歸零。";
+  else if (!r.correct) cause = actionName + "判定答錯，" + dr.enemyName + " 反擊 " + dr.damage + " 傷害，HP 歸零。";
+  else cause = "這題答對了，但 " + dr.enemyName + " 的反擊仍造成 " + dr.damage + " 傷害，HP 歸零。";
+  var qHTML = "";
+  if (r) {
+    qHTML = '<div class="death-qbox"><span class="exam-tag">' + r.subject + ' · ' + r.poolLabel + '</span>' +
+      '<div class="death-q">' + r.text + '</div>' +
+      '<div class="death-opts">' + r.options.map(function (o, oi) {
+        var cls = oi === r.answer ? " correct" : oi === r.chosen ? " wrong" : "";
+        var badge = oi === r.answer && oi === r.chosen ? '<span class="death-badge ok">你的選擇 · 正解</span>'
+                  : oi === r.answer ? '<span class="death-badge ok">正解</span>'
+                  : oi === r.chosen ? '<span class="death-badge no">你的選擇</span>' : "";
+        return '<div class="death-opt' + cls + '"><b>' + "ABCD"[oi] + '</b><span>' + o + '</span>' + badge + '</div>';
+      }).join("") + '</div>' +
+      '<div class="death-answer"><div class="ans">正解 <b>' + "ABCD"[r.answer] + '．' + r.options[r.answer] + '</b></div>' +
+      '<div class="death-explain">解析：' + (r.explain ? r.explain
+        : "這題題庫未附解析，先記住正解和題幹的配對，下次遇到同型題別再被牠拿下。") + '</div></div></div>';
+  }
+  el.innerHTML = '<div class="death-card">' +
+    '<div class="death-kicker">SYSTEM · ' + (dr.second ? "SECOND FALL" : "PLAYER DOWN") + '</div>' +
+    '<div class="death-title" id="deathTitle">' + (dr.second ? "第二次倒下" : "你倒下了") + '</div>' +
+    '<div class="death-sub">' + cause + '先看完倒下的這一題，再繼續。</div>' +
+    qHTML +
+    '<div class="death-next">' + (dr.second
+      ? "復活機會已用完。按下確認後全部重來：等級、影子、海報封印與周目全部重置" +
+        (challenge ? "，挑戰計時重新開始" : "") + "。"
+      : "系統強制重啟：原地復活，HP 回復 55%，" + dr.enemyName +
+        " 也會恢復。<b>復活機會用完——再倒下一次，全部重來。</b>") + '</div>' +
+    '<button class="act primary" data-action="deathConfirm" data-chapter="' + dr.chapter + '">' +
+    (dr.second ? "看完了，全部重來" : "看完了，原地復活繼續戰鬥") + '</button></div>';
+  el.classList.add("show");
+  var btn = el.querySelector("button");
+  if (btn) btn.focus();
+}
+
+/* 看完倒下回顧後才結算：第一次原地復活，第二次全部重來 */
+function confirmDeath() {
+  if (!deathReview) return;
+  var dr = deathReview;
+  deathReview = null;
+  document.getElementById("deathReview").classList.remove("show");
+  /* 看解析的時間不算進挑戰計時 */
+  if (challenge && startTime && dr.at) startTime += Date.now() - dr.at;
+  if (dr.second) {
+    /* 第二次倒下：復活機會已用完，全部重來（等級、影子、封印、周目全重置；
+       挑戰模式保留模式本身，計時重新開始） */
+    cycle = 0;
+    freshState(false);
+    if (challenge) startTime = Date.now();
+    armyKey = "";
+    renderAll();
+    toast("系統：第二次倒下，全部重來",
+          "復活機會已用完 · 等級、影子與封印全部重置" + (challenge ? " · 挑戰計時重新開始" : ""));
+    main.children[0].scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  /* 第一次倒下：原地復活，敵人也恢復；之後再倒下就全部重來 */
+  var q = QUESTS[dr.chapter], st = quests[dr.chapter], r = dr.review;
+  player.hp = Math.round(player.maxHp * 0.55);
+  player.mp = player.maxMp;
+  st.enemyHp = st.maxHp;
+  st.turn = 0; st.intent = intentFor(dr.chapter, 0);
+  st.busy = false;
+  st.log = "你倒下了……系統強制重啟：<b>玩家不允許在此停止。</b>HP 回復 55%，" + q.name +
+           " 也恢復了。<b>復活機會已用完——再倒下一次，全部重來。</b>" +
+           (r ? "<br>倒下那題正解 <b>" + "ABCD"[r.answer] + "．" + r.options[r.answer] + "</b>" +
+                (r.explain ? "。" + r.explain : "。") : "") +
+           "<br>讀好牠的下一擊預告再上。";
+  renderAll();
+  toast("系統：玩家已復活", "復活機會已用完 · 再倒下一次全部重來");
+  SFX.heal();
 }
 
 function victory(i, prefixLog) {
@@ -1660,6 +1784,10 @@ function resolveAnswer(i, chosen) {
   player.qTotal++;
   var answerLine = "正解 <b>" + "ABCD"[question.answer] + "．" + question.options[question.answer] +
                    "</b>" + (question.explain ? "。" + question.explain : "");
+  /* 記下這一題：若敵人反擊讓 HP 歸零，倒下回顧要把題目、正解與解析攤開 */
+  st.lastReview = { subject:question.subject, poolLabel:question.poolLabel, text:question.text,
+                    options:question.options.slice(), answer:question.answer, chosen:chosen,
+                    explain:question.explain, action:action, correct:correct, timeout:timeout };
 
   if (!correct) {
     player.qStreak = 0;
@@ -1761,6 +1889,8 @@ function resolveAnswer(i, chosen) {
 
 function doAction(action, i, opt) {
   var q = QUESTS[i], st = quests[i];
+  if (action === "deathConfirm") { confirmDeath(); return; }
+  if (deathReview) return; /* 倒下回顧未確認前，其他行動一律擋下 */
   if (!startTime) startTime = Date.now();
 
   if (action === "toggleFinale") { finaleCollapsed = !finaleCollapsed; renderQuest(6); return; }
@@ -1910,6 +2040,7 @@ document.addEventListener("click", function (e) {
 var currentChapter = 0;
 document.addEventListener("keydown", function (e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (deathReview) return; /* 倒下回顧中：只讓確認按鈕的 Enter / 空格生效 */
   var i = currentChapter, st = quests[i];
   if (!st || !isAvailable(i)) return;
   if (st.pending) {
