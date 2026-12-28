@@ -76,7 +76,9 @@
   }
   header .brand{
     font-family:"Cinzel",serif;font-weight:700;
-    letter-spacing:.3em;font-size:.8rem;white-space:nowrap;
+    letter-spacing:.3em;font-size:.8rem;white-space:nowrap;text-align:left;
+    min-height:0;padding:0;color:inherit;
+    pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
   }
   header .brand em{font-style:normal;color:var(--violet)}
   #counter{
@@ -87,6 +89,7 @@
     pointer-events:auto;margin-left:auto;padding:4px 12px;border-radius:99px;
     border:1px solid currentColor;font-size:.8rem;font-weight:600;opacity:.85;min-height:32px;
   }
+  #bgmBtn{margin-left:0}
   #hud{
     flex:1 1 100%;display:flex;align-items:center;gap:8px;
     padding:7px 10px;border-radius:6px;color:#e8e4ff;
@@ -103,7 +106,7 @@
   .bar .track{height:7px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:2px}
   .bar .fill{height:100%;border-radius:99px;transition:width .45s ease}
   #hpFill{background:linear-gradient(90deg,#e11d48,#fb7185)}
-  /* 護甲：銀灰分段甲片，扣完就沒了、不會回復 */
+  /* 護甲：銀灰分段甲片；戰鬥中不補，打贏一關修補 30 點（上限 60） */
   #armorFill{background:repeating-linear-gradient(90deg,#cbd5e1 0 9px,#64748b 9px 11px)}
   #armorBar.broken label{color:#fda4af}
   #armorBar.broken .track{background:rgba(225,29,72,.22)}
@@ -246,6 +249,7 @@
   .floater.miss{color:#fda4af;font-size:2.5rem;letter-spacing:.14em;text-shadow:0 0 20px rgba(244,63,94,.9),0 3px 0 rgba(76,5,25,.9),0 5px 16px rgba(0,0,0,.85)}
   .floater.armor{color:#e2e8f0;font-size:2rem;text-shadow:0 0 18px rgba(148,163,184,.95),0 3px 0 rgba(15,23,42,.95),0 5px 16px rgba(0,0,0,.85)}
   .floater.armor-break{color:#fbbf24;font-size:2.5rem;letter-spacing:.08em;text-shadow:0 0 22px rgba(245,158,11,.95),0 3px 0 rgba(69,26,3,.95),0 5px 16px rgba(0,0,0,.85)}
+  .floater.armor-repair{color:#a7f3d0;font-size:2.2rem;text-shadow:0 0 18px rgba(52,211,153,.9),0 0 30px rgba(148,163,184,.7),0 3px 0 rgba(15,23,42,.95),0 5px 16px rgba(0,0,0,.85)}
   .floater.heal{color:#6ee7b7;font-size:2.15rem;text-shadow:0 0 18px rgba(52,211,153,.85),0 3px 0 rgba(2,44,34,.9),0 5px 16px rgba(0,0,0,.85)}
   @keyframes floatUp{0%{opacity:0;transform:translate(-50%,10px) scale(.65)}16%{opacity:1;transform:translate(-50%,0) scale(1.12)}30%{transform:translate(-50%,-6px) scale(1)}100%{opacity:0;transform:translate(-50%,-58px) scale(1.04)}}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
@@ -646,11 +650,54 @@
     .death-opt{font-size:1.02rem;padding:10px}
   }
 
+  /* ---------- 題庫自我更新：隱藏匯入新題 ---------- */
+  #bankPanel{
+    position:fixed;inset:0;z-index:10;display:none;overflow-y:auto;
+    background:rgba(5,3,16,.82);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    padding:calc(14px + var(--top)) 14px calc(14px + var(--bot));
+  }
+  #bankPanel.show{display:flex}
+  .bank-card{
+    margin:auto;width:min(680px,100%);padding:20px;border-radius:8px;color:#e8e4ff;
+    background:var(--sys-bg);border:1px solid rgba(125,211,252,.65);
+    box-shadow:0 24px 60px rgba(5,2,20,.65),0 0 34px rgba(56,130,246,.3),inset 0 0 24px rgba(56,130,246,.12);
+    animation:deathPop .35s ease-out;
+  }
+  .bank-card h2{font-size:1.6rem;font-weight:900;letter-spacing:.06em;color:#fff;margin-top:4px}
+  .bank-note{margin-top:8px;font-size:.95rem;line-height:1.65;color:#cbd5f5}
+  .bank-note b{color:#f0abfc}
+  .bank-stats{
+    margin-top:12px;padding:10px 12px;border-radius:6px;font-size:.92rem;line-height:1.6;color:#dbeafe;
+    background:rgba(15,23,42,.55);border:1px solid rgba(125,211,252,.35);
+  }
+  .bank-card label{display:block;margin-top:14px;font-weight:700;font-size:.95rem;color:#fff}
+  #bankInput{
+    width:100%;margin-top:6px;padding:11px 12px;border-radius:6px;resize:vertical;min-height:150px;
+    font:inherit;font-size:.95rem;line-height:1.55;color:#eef2ff;
+    background:rgba(5,8,24,.85);border:1px solid rgba(125,211,252,.5);
+  }
+  #bankInput:focus{outline:2px solid var(--sys);outline-offset:1px}
+  .bank-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .bank-actions .act{flex:1 1 auto;min-height:52px;padding:6px 14px}
+  #bankMsg{margin-top:12px;font-size:.95rem;line-height:1.6;color:#6ee7b7;min-height:1.4em}
+  #bankMsg.err{color:#fda4af}
+  .bank-card details{margin-top:8px;color:#b9c4f2;font-size:.9rem;line-height:1.6}
+  .bank-card summary{cursor:pointer;font-weight:700;color:#7dd3fc;padding:6px 0}
+  .bank-card pre{
+    white-space:pre-wrap;word-break:break-word;font:inherit;font-size:.86rem;line-height:1.6;
+    padding:10px 12px;border-radius:6px;background:rgba(5,8,24,.7);border:1px solid rgba(125,211,252,.25);
+  }
+  @media(max-width:859px){
+    .bank-card{padding:16px 14px}
+    .bank-card h2{font-size:1.4rem}
+    .bank-actions .act{flex:1 1 46%}
+  }
+
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .hint::after,.portrait.hit,.portrait.knock,.portrait.dodge,#hud.shake,.quest.shake-soft,.quest.shake-hard,.soldier{animation:none}
     .attack-fx{display:none}
-    .death-card{animation:none}
+    .death-card,.bank-card{animation:none}
     .combo-pop{animation-duration:.01s}
     .floater{animation-duration:.01s}
     #levelBanner.show{animation-duration:.01s}
@@ -677,14 +724,14 @@
 </div>
 
 <header>
-  <span class="brand">SOLO LEVELING <em>· SYSTEM</em></span>
+  <button type="button" class="brand">SOLO LEVELING <em>· SYSTEM</em></button>
   <button id="soundBtn" aria-label="切換音效">音效：開</button>
   <button id="bgmBtn" aria-label="切換背景音樂">音樂：關</button>
   <span id="counter">01 / 07</span>
   <div id="hud" aria-label="玩家狀態">
     <span class="lvbadge" id="hudLv">LV.1</span>
     <div class="bar"><label><span>HP</span><span id="hpNum"></span></label><div class="track"><div class="fill" id="hpFill"></div></div></div>
-    <div class="bar" id="armorBar" title="護甲：傷害先扣護甲、扣完才扣 HP；護甲沒了就是沒了，不會回復"><label><span id="armorLabel">護甲</span><span id="armorNum"></span></label><div class="track"><div class="fill" id="armorFill"></div></div></div>
+    <div class="bar" id="armorBar" title="護甲：傷害先扣護甲、扣完才扣 HP；戰鬥中不補，打贏一關修補 30 點（上限 60）"><label><span id="armorLabel">護甲</span><span id="armorNum"></span></label><div class="track"><div class="fill" id="armorFill"></div></div></div>
     <div class="bar"><label><span>MP</span><span id="mpNum"></span></label><div class="track"><div class="fill" id="mpFill"></div></div></div>
     <div class="bar"><label><span>EXP</span><span id="expNum"></span></label><div class="track"><div class="fill" id="expFill"></div></div></div>
     <span class="chip" id="hudShadow" title="影子士兵">影子 0</span>
@@ -698,12 +745,47 @@
 <div id="levelBanner" aria-hidden="true">LEVEL UP</div>
 <div id="deathReview" role="dialog" aria-modal="true" aria-labelledby="deathTitle"></div>
 
+<div id="bankPanel" role="dialog" aria-modal="true" aria-labelledby="bankTitle">
+  <div class="bank-card">
+    <div class="death-kicker">SYSTEM · QUESTION BANK</div>
+    <h2 id="bankTitle">題庫自我更新</h2>
+    <p class="bank-note">先說限制：<b>靜態網頁無法自動上網抓新的國考題</b>。可行路徑是把你自己的新題匯入。題幹一字不改——國考題原本的負向問法保留原樣，不自行改寫以免答案出錯。匯入的題目與作答紀錄存在這台裝置的瀏覽器（localStorage），跨輪次、重新整理都保留。</p>
+    <p class="bank-note">出題演算法：<b>答錯的題之後出現機率提高，連續答對逐漸降低</b>；久未複習的題優先（間隔重複）。所以前兩關每次玩抽到的題會不一樣。難度 1 出現在影狼、2 石像／騎士、3 刺客／Boss；題幹與選項順序照原題固定，只打亂抽到哪一題。</p>
+    <div id="bankStats" class="bank-stats"></div>
+    <label for="bankInput">貼上新題目（JSON 或文字格式，可一次多題）</label>
+    <textarea id="bankInput" rows="8" placeholder="科目：骨科&#10;難度：2&#10;題目：腕隧道症候群壓迫的是哪一條神經？&#10;A. 尺神經&#10;B. 橈神經&#10;C. 正中神經&#10;D. 肌皮神經&#10;答案：C&#10;解析：正中神經在腕隧道受壓。"></textarea>
+    <div class="bank-actions">
+      <button id="bankImportBtn" class="act primary">匯入加入題庫</button>
+      <button id="bankClearBtn" class="act">清除自訂題庫</button>
+      <button id="bankResetStatsBtn" class="act">重置作答紀錄</button>
+      <button id="bankCloseBtn" class="act">關閉</button>
+    </div>
+    <p id="bankMsg" role="status"></p>
+    <details>
+      <summary>格式範例（JSON／文字）</summary>
+      <pre>JSON（a 是正解索引 0–3，也可寫 "A"–"D"）：
+[{"s":"骨科","d":2,"q":"題目文字","o":["選項一","選項二","選項三","選項四"],"a":1,"e":"解析"}]
+
+文字格式（多題之間用 --- 分隔）：
+科目：骨科
+難度：2
+題目：題目文字
+A. 選項一
+B. 選項二
+C. 選項三
+D. 選項四
+答案：B
+解析：解析文字</pre>
+    </details>
+  </div>
+</div>
+
 <main id="chapters"></main>
 
 <script>
 /* ================= 章節與任務資料 ================= */
 var CHAPTERS = [
-  { lv:"LV. 00", title:"從零開始",   body:"系統已選中你。完成每日任務、收集影子士兵——戰鬥中所有行動都要答國考題判定：攻擊、防禦、喝藥水皆然，答對越快效果越好，答錯防禦失敗、藥水效果減半。你有 60 點護甲：傷害先扣護甲、扣完才扣 HP——但護甲沒了就是沒了，防禦、藥水、升級、復活都不會回復，省著用。守衛越強題目越難：影狼出基礎題、石像與騎士出中等題、刺客與君王只出難題和你的錯題。倒下可原地復活一次，第二次倒下就全部重來——倒下時會先攤開那一題的題目、正解與解析，看完再繼續。捲動前進，把海報一層一層奪回來。", bg:[236,231,221], ink:[34,29,56] },
+  { lv:"LV. 00", title:"從零開始",   body:"系統已選中你。完成每日任務、收集影子士兵——戰鬥中所有行動都要答國考題判定：攻擊、防禦、喝藥水皆然，答對越快效果越好，答錯防禦失敗、藥水效果減半。你有 60 點護甲：傷害先扣護甲、扣完才扣 HP。戰鬥中防禦、藥水、升級、復活都不補甲，但每打贏一關，系統會修補 30 點護甲（上限 60，不看影子提取成功與否）——撐過這一關，甲就補回來。守衛越強題目越難：影狼出基礎題、石像與騎士出中等題、刺客與君王只出難題和你的錯題。倒下可原地復活一次，第二次倒下就全部重來——倒下時會先攤開那一題的題目、正解與解析，看完再繼續。出題會依你的作答紀錄調整：錯題與久未複習優先、連續答對逐漸少出，前兩關每次抽到的題都不一樣。捲動前進，把海報一層一層奪回來。", bg:[236,231,221], ink:[34,29,56] },
   { lv:"LV. 01", title:"抬起眼",     body:"別人看見你的起點，你要看見自己的終點。目光先到，腳步才跟得上。",                         bg:[217,211,234], ink:[34,29,56] },
   { lv:"LV. 02", title:"王座在望",   body:"王座沒有捷徑，每一階都算數。坐上去之前，先學會站得穩。",                                   bg:[20,26,61],    ink:[240,234,221] },
   { lv:"LV. 03", title:"影之軍團",   body:"熬過的每一天，都會站到你身後。那些沒人看見的努力，最後都成了你的軍團。",                   bg:[44,21,65],    ink:[240,234,221] },
@@ -1152,6 +1234,151 @@ var QUESTIONS = [
  {s:"物理治療技術學",d:3,q:"功能性電刺激（FES）矯正垂足時，刺激的目標神經與時機是？",o:["脛神經，站立期","腓總神經，擺盪期引發足背屈","股神經，站立期","坐骨神經，整個步態週期"],a:1,e:"FES 在擺盪期刺激腓總神經使足背屈、避免拖地，足跟著地時停止；刺激脛神經是蹠屈，方向相反。"}
 ];
 
+/* ================= 錯題/複習演算法 + 題庫自我更新 =================
+   靜態網頁無法自動上網抓新國考題；自我更新靠隱藏面板匯入新題
+   （JSON / 文字），存 localStorage 跨輪次保留。題幹不改寫——
+   國考題原本的負向問法與選項順序保留原樣，只打亂抽題順序。
+   作答紀錄也存 localStorage：每題 {c 答對次數, w 答錯次數, streak 連續答對, last 上次出現時間}。
+   出題權重：答錯過且尚未答對回來 → 大幅提高；連續答對 → 逐漸降低；
+   久未複習（超過間隔）→ 提高；沒出過的題 → 中高權重先露面。
+   所以玩很多次，前兩關抽到的題也不會一模一樣。
+   沙盒擋 localStorage 時退回記憶體，本次開啟內仍有效。 */
+var QSTATS_KEY = "soloLeveling.qStats.v1";
+var IMPORT_KEY = "soloLeveling.importedQuestions.v1";
+function lsGet(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch];
+  });
+}
+/* 題目身分鍵：以題幹雜湊為準，題庫增刪/重排也不會錯位 */
+function questionKey(q) {
+  var h = 5381, t = q.q || "";
+  for (var i = 0; i < t.length; i++) h = (((h << 5) + h) + t.charCodeAt(i)) >>> 0;
+  return "q" + h.toString(36) + "_" + t.length;
+}
+function normalizeQuestion(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  var q = raw.q || raw.question || raw["題目"] || "";
+  var o = raw.o || raw.options || raw["選項"] || [];
+  if (typeof o === "string") o = o.split(/\n|;|；/);
+  if (!Array.isArray(o)) return null;
+  o = o.map(function (x) { return String(x).trim().replace(/^[A-Da-d][.、)]\s*/, ""); })
+       .filter(function (x) { return x.length > 0; });
+  var a = raw.a !== undefined ? raw.a : (raw.answer !== undefined ? raw.answer : raw["答案"]);
+  if (typeof a === "string") {
+    a = a.trim();
+    if (/^[A-Da-d]$/.test(a)) a = "ABCD".indexOf(a.toUpperCase());
+    else if (/^[1-4]$/.test(a)) a = +a - 1;
+    else a = o.indexOf(a);
+  }
+  a = +a;
+  q = String(q).trim();
+  if (!q || o.length !== 4 || !(a >= 0 && a < 4)) return null;
+  var d = Math.round(+(raw.d || raw.diff || raw.difficulty || raw["難度"] || 2)) || 2;
+  d = Math.max(1, Math.min(3, d));
+  var out = {
+    s: String(raw.s || raw.subject || raw["科目"] || "自訂題庫").trim() || "自訂題庫",
+    d: d, q: q, o: o, a: a,
+    e: String(raw.e || raw.explain || raw.explanation || raw["解析"] || "").trim()
+  };
+  return out;
+}
+var qStats = lsGet(QSTATS_KEY) || {};
+if (!qStats || typeof qStats !== "object" || Array.isArray(qStats)) qStats = {};
+var importedQuestions = lsGet(IMPORT_KEY) || [];
+if (!Array.isArray(importedQuestions)) importedQuestions = [];
+importedQuestions = importedQuestions.map(normalizeQuestion).filter(function (q) {
+  return !!q && !/^原題：|^換個問法想同一概念：/.test(q.q);
+});
+var allQuestions = QUESTIONS.concat(importedQuestions);
+function rebuildBank() { allQuestions = QUESTIONS.concat(importedQuestions); }
+
+function recordQuestionResult(question, correct) {
+  if (!question || !question.key) return;
+  var st = qStats[question.key] || { c:0, w:0, streak:0, last:0 };
+  if (correct) { st.c = (st.c || 0) + 1; st.streak = (st.streak || 0) + 1; }
+  else { st.w = (st.w || 0) + 1; st.streak = 0; } /* 逾時也算答錯 */
+  st.last = Date.now();
+  qStats[question.key] = st;
+  lsSet(QSTATS_KEY, qStats);
+}
+function questionWeight(q) {
+  var st = qStats[questionKey(q)];
+  if (!st) return 2.2; /* 沒出過：先露面，新匯入的題也靠這個進場 */
+  var total = (st.c || 0) + (st.w || 0);
+  if (!total) return 2.2;
+  var err = (st.w || 0) / total;
+  var w = 0.35 + err * 3.2;                              /* 錯誤率越高，權重越高 */
+  if (st.streak > 0) w *= Math.pow(0.72, Math.min(st.streak, 5)); /* 連續答對，逐漸少出 */
+  else if (st.w > 0) w *= 1.8;                           /* 上次答錯還沒扳回來，優先再考 */
+  var days = Math.max(0, (Date.now() - (st.last || 0)) / 86400000);
+  var interval = st.streak > 0 ? Math.pow(2, Math.min(st.streak, 5) - 1) : 0.05; /* 間隔重複：連對越多次，間隔越長（1→2→4→8→16 天） */
+  w *= 0.55 + Math.min(days / interval, 3) * 0.55;       /* 久未複習，權重回升 */
+  return Math.max(0.05, Math.min(12, w));
+}
+function addToBank(list) {
+  var seen = {};
+  allQuestions.forEach(function (q) { seen[q.q] = true; });
+  var added = 0, dup = 0;
+  list.forEach(function (q) {
+    if (!q) return;
+    if (seen[q.q]) { dup++; return; }
+    seen[q.q] = true;
+    importedQuestions.push(q);
+    added++;
+  });
+  if (added) { lsSet(IMPORT_KEY, importedQuestions); rebuildBank(); }
+  return { added:added, dup:dup };
+}
+function parseTextBlock(block) {
+  var lines = block.split(/\n/).map(function (s) { return s.trim(); })
+                   .filter(function (s) { return s.length > 0; });
+  if (!lines.length) return null;
+  var raw = { o:[] }, m;
+  lines.forEach(function (line) {
+    if ((m = line.match(/^科目\s*[:：]\s*(.+)/))) raw.s = m[1];
+    else if ((m = line.match(/^難度\s*[:：]\s*([123])/))) raw.d = +m[1];
+    else if ((m = line.match(/^題目\s*[:：]\s*(.+)/))) raw.q = m[1];
+    else if ((m = line.match(/^答案\s*[:：]\s*(.+)/))) raw.a = m[1];
+    else if ((m = line.match(/^解析\s*[:：]\s*(.+)/))) raw.e = m[1];
+    else if ((m = line.match(/^[A-Da-d][.、)]\s*(.+)/))) raw.o.push(m[1]);
+    else if (!raw.q) raw.q = line;
+    else if (raw.o.length < 4 && raw.a === undefined) raw.o.push(line.replace(/^[1-4][.、)]\s*/, ""));
+    else if (raw.e !== undefined) raw.e += " " + line;
+  });
+  return normalizeQuestion(raw);
+}
+function parseImport(text) {
+  text = (text || "").trim();
+  if (!text) return { error:"先貼上題目再匯入。" };
+  if (text[0] === "[" || text[0] === "{") {
+    var data;
+    try { data = JSON.parse(text); }
+    catch (e) { return { error:"JSON 格式有誤，請檢查括號與逗號；或改用文字格式。" }; }
+    var arr = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : [data]);
+    var list = [], invalid = 0;
+    arr.forEach(function (raw) {
+      var q = normalizeQuestion(raw);
+      if (q) list.push(q); else invalid++;
+    });
+    return { list:list, invalid:invalid };
+  }
+  var blocks = text.split(/\n\s*-{3,}\s*\n/);
+  if (blocks.length === 1 && (text.match(/題目\s*[:：]/g) || []).length > 1) {
+    blocks = text.split(/(?=^\s*題目\s*[:：])/m);
+  }
+  var list2 = [], invalid2 = 0;
+  blocks.forEach(function (b) {
+    if (!b.trim()) return;
+    var q = parseTextBlock(b);
+    if (q) list2.push(q); else invalid2++;
+  });
+  return { list:list2, invalid:invalid2 };
+}
+
 /* ================= 遊戲狀態 ================= */
 var player, quests, startTime, deaths, soundOn = true, audioCtx = null, battleToken = 0, finaleCollapsed = false;
 var cycle = 0;          /* 0 = 一周目，1 = 二周目 NG+1 … */
@@ -1161,6 +1388,7 @@ var usedQuestions = {}; /* 本輪已出過的題目索引，避免重複 */
 var finalTime = null;
 var deathReview = null; /* HP 歸零待確認的倒下回顧（看完這一題才復活 / 重來） */
 
+var ARMOR_REPAIR = 30; /* 過關補甲：打贏一關修補 30 點護甲，上限 maxArmor（60） */
 function expMult() { return 1 + cycle; }                       /* 二周目經驗 ×2、三周目 ×3 */
 function scaledHp(q) { return Math.round((q.hp || 0) * (1 + cycle * 0.9)); }
 function scaledAtk(q) { return Math.round(q.atk * (1 + cycle * 0.35)); }
@@ -1170,7 +1398,7 @@ function fmtTime(secs) { return Math.floor(secs / 60) + ":" + ("0" + (secs % 60)
 function freshState(keepPlayer) {
   if (keepPlayer && player) {
     /* 二周目：保留等級、影子軍團與君王領域，HP / MP 全回復；
-       護甲不回復——剩多少就帶多少進二周目，沒了就是沒了 */
+       護甲在打贏 Boss 那一關已修補過，進二周目不另補——剩多少帶多少 */
     player.hp = player.maxHp; player.mp = player.maxMp;
     player.potions = Math.max(player.potions, 3) + 1;
     player.combo = 0;
@@ -1765,7 +1993,7 @@ function renderQuest(i) {
   }
   var dis = st.busy ? " disabled" : "";
   el.innerHTML = headHTML(i === 5 ? "BOSS 戰" : "討伐中") + enemyBlock +
-    '<div class="q-log" aria-live="polite">' + (st.log || "系統：偵測到敵意。護甲（剩 " + Math.ceil(player.armor) + "）先擋傷害、扣完才扣 HP，沒了不會回復。所有行動都要答國考題判定——攻擊、防禦、藥水皆然，答對越快效果越好；答錯防禦失敗、藥水效果減半。擊敗守衛，解封海報圖層「" + q.layer + "」。") + '</div>' +
+    '<div class="q-log" aria-live="polite">' + (st.log || "系統：偵測到敵意。護甲（剩 " + Math.ceil(player.armor) + "）先擋傷害、扣完才扣 HP；戰鬥中不補甲，打贏這一關修補 " + ARMOR_REPAIR + " 點。所有行動都要答國考題判定——攻擊、防禦、藥水皆然，答對越快效果越好；答錯防禦失敗、藥水效果減半。擊敗守衛，解封海報圖層「" + q.layer + "」。") + '</div>' +
     '<div class="q-actions">' +
     '<button class="act primary" data-action="attack" data-chapter="' + i + '"' + dis + '>攻擊<small>答國考題判定 · 鍵 1</small></button>' +
     '<button class="act" data-action="skill" data-chapter="' + i + '"' + (st.busy || player.mp < 16 ? " disabled" : "") + '>影刃<small>16 MP · 破防 · 答題判定</small></button>' +
@@ -1809,7 +2037,7 @@ function finaleHTML() {
     '<button class="act" style="min-height:36px;padding:2px 12px;font-size:.8rem;white-space:nowrap;flex:0 0 auto" data-action="toggleFinale" data-chapter="6">' +
     (finaleCollapsed ? "展開結算" : "收起看海報") + '</button></div>';
   var actions = '<div class="q-actions">' +
-    '<button class="act primary wide" data-action="ngplus">進入二周目 NG+' + (cycle + 1) + '<small>保留等級與軍團 · 護甲不回復（剩 ' + Math.ceil(player.armor) + '）· 敵人更強 · 經驗 ×' + (cycle + 2) + '</small></button>' +
+    '<button class="act primary wide" data-action="ngplus">進入二周目 NG+' + (cycle + 1) + '<small>保留等級與軍團 · 護甲帶入（剩 ' + Math.ceil(player.armor) + '）· 敵人更強 · 經驗 ×' + (cycle + 2) + '</small></button>' +
     '<button class="act" data-action="challenge">挑戰模式<small>計時拚 S · 5:00 內</small></button>' +
     '<button class="act wide" data-action="replay">再戰一輪<small>重置等級與影子</small></button>' +
     '<button class="act" data-go="0">回到開頭 ↑</button></div>';
@@ -1820,7 +2048,7 @@ function finaleHTML() {
     '<div class="q-title">討伐完成 <span class="rank">' + rank + '</span> 級獵人</div>' +
     '<div class="q-sub">' + modeLabel + (challenge ? "：用時 " + time + "，S 級門檻 5:00 內、影子 ≥3、零倒下。" : "。") +
     (bestTime !== null ? " 本次開啟最佳通關 " + fmtTime(bestTime) + "。" : "") +
-    (player.armor > 0 ? " 護甲還剩 " + Math.ceil(player.armor) + " / " + player.maxArmor + "。" : " 護甲已破碎，後半程是靠 HP 硬撐的。") +
+    " 護甲還剩 " + Math.ceil(player.armor) + " / " + player.maxArmor + "（含 Boss 過關修補）。" +
     (player.qTotal ? " 國考題答對 " + player.qCorrect + " / " + player.qTotal +
       "（" + Math.round(player.qCorrect / player.qTotal * 100) + "%），最高連對 ×" + player.qBest + "。" : "") + '</div>' +
     '<div class="q-sub">' + (player.shadowNames.length
@@ -1872,33 +2100,40 @@ function inPool(i, q) {
 }
 function drawQuestion(i) {
   var pool = [];
-  QUESTIONS.forEach(function (q, idx) {
+  allQuestions.forEach(function (q, idx) {
     if (inPool(i, q) && !usedQuestions[idx]) pool.push(idx);
   });
   if (!pool.length) {
     /* 只重置本池的已出紀錄，不影響其他敵人的池 */
-    QUESTIONS.forEach(function (q, idx) { if (inPool(i, q)) delete usedQuestions[idx]; });
+    allQuestions.forEach(function (q, idx) { if (inPool(i, q)) delete usedQuestions[idx]; });
     return drawQuestion(i);
   }
   /* 刺客/Boss 加權錯題複習：Boss 更常拿你的弱點出題 */
   var wrongWeight = i === 5 ? 0.55 : i === 4 ? 0.25 : 0;
   if (wrongWeight && Math.random() < wrongWeight) {
-    var wrongPool = pool.filter(function (idx) { return QUESTIONS[idx].s === "錯題複習"; });
+    var wrongPool = pool.filter(function (idx) { return allQuestions[idx].s === "錯題複習"; });
     if (wrongPool.length) pool = wrongPool;
   }
-  var idx = pool[Math.floor(Math.random() * pool.length)];
-  usedQuestions[idx] = true;
-  var src = QUESTIONS[idx];
-  var order = [0, 1, 2, 3];
-  for (var k = 3; k > 0; k--) {
-    var j = Math.floor(Math.random() * (k + 1));
-    var t = order[k]; order[k] = order[j]; order[j] = t;
+  /* 錯題/複習演算法加權抽題（同一輪不重複）：
+     答錯未扳回、久未複習、沒出過的題權重高；連續答對的題逐漸少出。
+     前兩關也走同一套權重，玩很多次抽到的組合會一直變。 */
+  var weights = pool.map(function (idx) { return questionWeight(allQuestions[idx]); });
+  var totalW = weights.reduce(function (a, b) { return a + b; }, 0);
+  var pick = Math.random() * totalW, chosenPos = pool.length - 1;
+  for (var p = 0; p < pool.length; p++) {
+    pick -= weights[p];
+    if (pick <= 0) { chosenPos = p; break; }
   }
+  var idx = pool[chosenPos];
+  usedQuestions[idx] = true;
+  var src = allQuestions[idx];
+  /* 題幹與選項順序都照國考原題固定不動，只打亂抽到哪一題 */
   return {
+    key: questionKey(src),
     subject: src.s, diff: src.d, text: src.q, explain: src.e,
     poolLabel: src.s === "錯題複習" ? "弱點題" : ["", "基礎題", "中等題", "難題"][src.d],
-    options: order.map(function (o) { return src.o[o]; }),
-    answer: order.indexOf(src.a)
+    options: src.o.slice(),
+    answer: src.a
   };
 }
 function examHTML(i, st) {
@@ -1915,14 +2150,14 @@ function examHTML(i, st) {
   var streakNote = (player.qStreak >= 2 && pd.action !== "defend" && pd.action !== "potion")
     ? " · 連續答對 ×" + player.qStreak + "（傷害 +" + Math.min(40, player.qStreak * 8) + "%）" : "";
   return '<div class="exam">' +
-    '<div class="exam-head"><span class="exam-tag">' + q.subject + ' · ' + q.poolLabel + '</span>' +
+    '<div class="exam-head"><span class="exam-tag">' + esc(q.subject) + ' · ' + q.poolLabel + '</span>' +
     '<span class="exam-meta">' + skillName + '判定：' + judgeNote + streakNote + '</span>' +
     '<span class="exam-time' + (urgent ? " urgent" : "") + '" id="qtime' + i + '">' + Math.ceil(remain) + ' 秒</span></div>' +
     '<div class="exam-track"><i id="qbar' + i + '" class="' + (urgent ? "urgent" : "") + '" style="width:' + pct + '%"></i></div>' +
-    '<div class="exam-q">' + q.text + '</div>' +
+    '<div class="exam-q">' + esc(q.text) + '</div>' +
     '<div class="exam-opts">' + q.options.map(function (o, oi) {
       return '<button class="exam-opt" data-action="answer" data-chapter="' + i + '" data-opt="' + oi + '">' +
-             '<b>' + "ABCD"[oi] + '</b>' + o + '</button>';
+             '<b>' + "ABCD"[oi] + '</b>' + esc(o) + '</button>';
     }).join("") + '</div></div>';
 }
 
@@ -1972,6 +2207,10 @@ function enemyTurn(i, token) {
   var atk = scaledAtk(q) + randInt(-2, 3);
   if (heavy) atk = Math.round(atk * 1.75);
   if (i === 5 && st.enemyHp / st.maxHp < 0.3) atk += heavy ? 8 : 5;
+  /* 怪物攻擊削弱 5% 只套用第三關以後（影騎士 i=3 起，含重擊與 Boss 狂暴）；
+     前兩關（影狼 i=1、石像守衛 i=2）維持原攻擊力，不削弱 */
+  if (i >= 3) atk = Math.round(atk * 0.95);
+  atk = Math.max(1, atk);
   var hits = (i === 1 && !heavy && Math.random() < 0.25) ? 2 : 1;
   var total = 0;
   for (var h = 0; h < hits; h++) {
@@ -1981,7 +2220,7 @@ function enemyTurn(i, token) {
   }
   st.defending = false; st.defendMult = 0.25;
   /* 護甲機制：傷害先扣護甲，護甲扣完、溢出的部分才扣 HP。
-     護甲沒了就是沒了——防禦、藥水、升級、復活、進二周目都不回復 */
+     戰鬥中不補甲——防禦、藥水、升級、復活都不回復；打贏這一關才修補 ARMOR_REPAIR 點 */
   var absorbed = Math.min(player.armor, total);
   player.armor -= absorbed;
   var armorBroke = absorbed > 0 && player.armor <= 0; /* 剛好擋到歸零也算碎 */
@@ -2008,11 +2247,11 @@ function enemyTurn(i, token) {
     return;
   } else {
     var armorNote = hpDamage === 0 && armorBroke
-      ? "，護甲全數擋下，<b>HP 無損</b>——但護甲也<b>碎了</b>，沒了就是沒了，不會再回復，之後傷害直接扣 HP"
+      ? "，護甲全數擋下，<b>HP 無損</b>——但護甲也<b>碎了</b>，打贏這一關才能修補 " + ARMOR_REPAIR + " 點，在那之前傷害直接扣 HP"
       : hpDamage === 0
       ? "，護甲全數擋下，<b>HP 無損</b>（護甲剩 <b>" + Math.ceil(player.armor) + "</b>）"
       : absorbed > 0
-      ? "，護甲抵擋 <b>" + absorbed + "</b> 後<b>破碎</b>，HP -<b>" + hpDamage + "</b>。護甲沒了就是沒了，不會再回復，之後傷害直接扣 HP"
+      ? "，護甲抵擋 <b>" + absorbed + "</b> 後<b>破碎</b>，HP -<b>" + hpDamage + "</b>。打贏這一關才能修補 " + ARMOR_REPAIR + " 點，在那之前傷害直接扣 HP"
       : "";
     st.log += "<br><b>" + q.name + "</b> " + (heavy ? "蓄力重擊落下" : "反擊" + (hits === 2 ? "連擊" : "")) +
               "，你受到 <b>" + total + "</b> 傷害" + armorNote +
@@ -2023,7 +2262,7 @@ function enemyTurn(i, token) {
   renderAll();
   if (player.hp > 0 && absorbed > 0) {
     floater(i, armorBroke ? "護甲破碎！" : "護甲 -" + absorbed, armorBroke ? "armor-break" : "armor");
-    if (armorBroke) toast("系統：護甲破碎", "護甲沒了就是沒了，不會再回復——之後傷害直接扣 HP");
+    if (armorBroke) toast("系統：護甲破碎", "撐過去——打贏這一關就修補 " + ARMOR_REPAIR + " 點護甲，在那之前傷害直接扣 HP");
   }
   if (heavy && player.hp > 0) hitFeedback(i, false, true);
 }
@@ -2042,17 +2281,17 @@ function showDeathReview() {
   if (dr.absorbed > 0) cause += "（護甲抵擋了 " + dr.absorbed + " 後破碎，溢出的 " + dr.hpDamage + " 直接打穿 HP。）";
   var qHTML = "";
   if (r) {
-    qHTML = '<div class="death-qbox"><span class="exam-tag">' + r.subject + ' · ' + r.poolLabel + '</span>' +
-      '<div class="death-q">' + r.text + '</div>' +
+    qHTML = '<div class="death-qbox"><span class="exam-tag">' + esc(r.subject) + ' · ' + r.poolLabel + '</span>' +
+      '<div class="death-q">' + esc(r.text) + '</div>' +
       '<div class="death-opts">' + r.options.map(function (o, oi) {
         var cls = oi === r.answer ? " correct" : oi === r.chosen ? " wrong" : "";
         var badge = oi === r.answer && oi === r.chosen ? '<span class="death-badge ok">你的選擇 · 正解</span>'
                   : oi === r.answer ? '<span class="death-badge ok">正解</span>'
                   : oi === r.chosen ? '<span class="death-badge no">你的選擇</span>' : "";
-        return '<div class="death-opt' + cls + '"><b>' + "ABCD"[oi] + '</b><span>' + o + '</span>' + badge + '</div>';
+        return '<div class="death-opt' + cls + '"><b>' + "ABCD"[oi] + '</b><span>' + esc(o) + '</span>' + badge + '</div>';
       }).join("") + '</div>' +
-      '<div class="death-answer"><div class="ans">正解 <b>' + "ABCD"[r.answer] + '．' + r.options[r.answer] + '</b></div>' +
-      '<div class="death-explain">解析：' + (r.explain ? r.explain
+      '<div class="death-answer"><div class="ans">正解 <b>' + "ABCD"[r.answer] + '．' + esc(r.options[r.answer]) + '</b></div>' +
+      '<div class="death-explain">解析：' + (r.explain ? esc(r.explain)
         : "這題題庫未附解析，先記住正解和題幹的配對，下次遇到同型題別再被牠拿下。") + '</div></div></div>';
   }
   el.innerHTML = '<div class="death-card">' +
@@ -2064,7 +2303,7 @@ function showDeathReview() {
       ? "復活機會已用完。按下確認後全部重來：等級、影子、海報封印與周目全部重置" +
         (challenge ? "，挑戰計時重新開始" : "") + "。"
       : "系統強制重啟：原地復活，HP 回復 55%，" + dr.enemyName +
-        " 也會恢復；護甲不會回復，維持破碎狀態。<b>復活機會用完——再倒下一次，全部重來。</b>") + '</div>' +
+        " 也會恢復；復活不補甲，護甲維持破碎，打贏這一關才修補 " + ARMOR_REPAIR + " 點。<b>復活機會用完——再倒下一次，全部重來。</b>") + '</div>' +
     '<button class="act primary" data-action="deathConfirm" data-chapter="' + dr.chapter + '">' +
     (dr.second ? "看完了，全部重來" : "看完了，原地復活繼續戰鬥") + '</button></div>';
   el.classList.add("show");
@@ -2101,9 +2340,9 @@ function confirmDeath() {
   st.turn = 0; st.intent = intentFor(dr.chapter, 0);
   st.busy = false;
   st.log = "你倒下了……系統強制重啟：<b>玩家不允許在此停止。</b>HP 回復 55%，" + q.name +
-           " 也恢復了；護甲維持破碎、不會回復。<b>復活機會已用完——再倒下一次，全部重來。</b>" +
-           (r ? "<br>倒下那題正解 <b>" + "ABCD"[r.answer] + "．" + r.options[r.answer] + "</b>" +
-                (r.explain ? "。" + r.explain : "。") : "") +
+           " 也恢復了；復活不補甲，護甲維持破碎——打贏這一關才修補 " + ARMOR_REPAIR + " 點。<b>復活機會已用完——再倒下一次，全部重來。</b>" +
+           (r ? "<br>倒下那題正解 <b>" + "ABCD"[r.answer] + "．" + esc(r.options[r.answer]) + "</b>" +
+                (r.explain ? "。" + esc(r.explain) : "。") : "") +
            "<br>讀好牠的下一擊預告再上。";
   renderAll();
   toast("系統：玩家已復活", "復活機會已用完 · 再倒下一次全部重來");
@@ -2119,12 +2358,24 @@ function victory(i, prefixLog) {
   st.targetStart = randInt(24, 76 - st.targetWidth);
   st.extractStart = performance.now();
   player.combo = 0;
+  /* 過關補甲：打贏這一關就修補護甲（不看影子提取成功與否），上限 maxArmor */
+  var armorRepaired = Math.min(ARMOR_REPAIR, player.maxArmor - player.armor);
+  player.armor += armorRepaired;
   var expGot = Math.round(q.exp * expMult());
   var leveled = gainExp(expGot);
   st.log = (prefixLog ? prefixLog + "<br>" : "") + "<b>" + q.name + "</b> 已討伐！獲得 " + expGot + " EXP" +
            (cycle > 0 ? "（NG+" + cycle + " 經驗 ×" + expMult() + "）" : "") +
            "，海報圖層「" + q.layer + "」解封。" +
+           (armorRepaired > 0
+             ? "<br>系統修補護甲 <b>+" + Math.round(armorRepaired) + "</b>（護甲 " +
+               Math.ceil(player.armor) + " / " + player.maxArmor + "）——過關就補甲，下一關放心打。"
+             : "<br>護甲完好（" + Math.ceil(player.armor) + " / " + player.maxArmor + "），無需修補。") +
            "<br>牠的影子還在掙扎——在紫區按下「站起來」，收服牠。";
+  if (armorRepaired > 0) {
+    /* 等擊殺傷害數字跳完，再跳補甲數字＋金屬修補聲，不跟傷害數字疊在一起 */
+    setTimeout(function () { floater(i, "護甲 +" + Math.round(armorRepaired), "armor-repair"); SFX.armor(); },
+               reduced ? 0 : 720);
+  }
   if (i === 3 && !player.domain) {
     player.domain = true;
     setTimeout(function () { toast("新技能覺醒：君王領域", "30 MP · 大量傷害並定身敵人一回合"); }, leveled ? 1800 : 400);
@@ -2169,8 +2420,9 @@ function resolveAnswer(i, chosen) {
   var timeout = chosen === -1;
   var token = battleToken;
   player.qTotal++;
-  var answerLine = "正解 <b>" + "ABCD"[question.answer] + "．" + question.options[question.answer] +
-                   "</b>" + (question.explain ? "。" + question.explain : "");
+  recordQuestionResult(question, correct); /* 錯題/複習演算法：跨輪次記錄答對答錯與時間 */
+  var answerLine = "正解 <b>" + "ABCD"[question.answer] + "．" + esc(question.options[question.answer]) +
+                   "</b>" + (question.explain ? "。" + esc(question.explain) : "");
   /* 記下這一題：若敵人反擊讓 HP 歸零，倒下回顧要把題目、正解與解析攤開 */
   st.lastReview = { subject:question.subject, poolLabel:question.poolLabel, text:question.text,
                     options:question.options.slice(), answer:question.answer, chosen:chosen,
@@ -2297,7 +2549,7 @@ function doAction(action, i, opt) {
       cycle++; challenge = false;
       freshState(true);
       toast("系統：二周目 NG+" + cycle + " 開始",
-            "保留 LV." + player.lv + " 與影子軍團 · 護甲不回復（剩 " + Math.ceil(player.armor) + "）· 敵人血量大幅提升 · 經驗 ×" + expMult());
+            "保留 LV." + player.lv + " 與影子軍團 · 護甲帶入（剩 " + Math.ceil(player.armor) + "，打贏每關再修補 " + ARMOR_REPAIR + "）· 敵人血量大幅提升 · 經驗 ×" + expMult());
     } else if (action === "challenge") {
       cycle = 0; challenge = true;
       freshState(false);
@@ -2427,6 +2679,91 @@ function trainPeriod(st) {
   return reduced ? 3400 : Math.max(1750, 2400 - st.reps * 55);
 }
 
+/* ================= 題庫更新面板（隱藏入口：連點左上標題五下） =================
+   一般介面不顯示匯入入口；後台自己更新題庫時才開啟。 */
+var bankPanelOpen = false;
+function refreshBankPanel(msg, isErr) {
+  var byDiff = [0, 0, 0, 0];
+  allQuestions.forEach(function (q) { byDiff[q.d]++; });
+  var weak = 0;
+  Object.keys(qStats).forEach(function (k) {
+    if (qStats[k] && qStats[k].w > 0 && !qStats[k].streak) weak++;
+  });
+  document.getElementById("bankStats").innerHTML =
+    "題庫共 <b>" + allQuestions.length + "</b> 題（內建 " + QUESTIONS.length +
+    "＋自訂 " + importedQuestions.length + "）· 基礎 " + byDiff[1] +
+    "／中等 " + byDiff[2] + "／難題 " + byDiff[3] +
+    "<br>作答紀錄 " + Object.keys(qStats).length + " 題 · 目前弱點題（答錯未扳回）" + weak + " 題";
+  var msgEl = document.getElementById("bankMsg");
+  msgEl.textContent = msg || "";
+  msgEl.className = isErr ? "err" : "";
+}
+function openBankPanel() {
+  if (deathReview) return;
+  var answering = quests.some(function (st) { return !!st.pending; });
+  if (answering) { toast("系統：答題中", "先答完這一題，再更新題庫"); return; }
+  bankPanelOpen = true;
+  document.getElementById("bankPanel").classList.add("show");
+  refreshBankPanel("");
+}
+function closeBankPanel() {
+  bankPanelOpen = false;
+  document.getElementById("bankPanel").classList.remove("show");
+}
+(function wireBankPanel() {
+  var taps = [];
+  document.querySelector("header .brand").addEventListener("click", function () {
+    var now = Date.now();
+    taps = taps.filter(function (t) { return now - t < 2500; });
+    taps.push(now);
+    if (taps.length >= 5) { taps = []; openBankPanel(); }
+  });
+  var panel = document.getElementById("bankPanel");
+  panel.addEventListener("click", function (e) { if (e.target === panel) closeBankPanel(); });
+  document.getElementById("bankCloseBtn").addEventListener("click", closeBankPanel);
+  document.addEventListener("keydown", function (e) {
+    if (bankPanelOpen && e.key === "Escape") closeBankPanel();
+  });
+  document.getElementById("bankImportBtn").addEventListener("click", function () {
+    var input = document.getElementById("bankInput");
+    var parsed = parseImport(input.value);
+    if (parsed.error) { refreshBankPanel(parsed.error, true); return; }
+    var r = addToBank(parsed.list);
+    var parts = ["匯入 " + r.added + " 題"];
+    if (r.dup) parts.push("重複略過 " + r.dup + " 題");
+    if (parsed.invalid) parts.push("格式不完整略過 " + parsed.invalid + " 題（需題目＋四選項＋答案）");
+    if (r.added) input.value = "";
+    refreshBankPanel(parts.join("，") + "。新題未見過、權重較高，會優先出現在對應難度關卡。", r.added === 0);
+  });
+  function armButton(id, label, fn) {
+    var btn = document.getElementById(id);
+    btn.addEventListener("click", function () {
+      if (btn.dataset.armed) {
+        btn.dataset.armed = ""; btn.textContent = label; fn();
+      } else {
+        btn.dataset.armed = "1"; btn.textContent = "再按一次確認";
+        setTimeout(function () {
+          if (btn.dataset.armed) { btn.dataset.armed = ""; btn.textContent = label; }
+        }, 2500);
+      }
+    });
+  }
+  armButton("bankClearBtn", "清除自訂題庫", function () {
+    importedQuestions = [];
+    lsRemove(IMPORT_KEY);
+    rebuildBank();
+    Object.keys(usedQuestions).forEach(function (k) {
+      if (+k >= QUESTIONS.length) delete usedQuestions[k];
+    });
+    refreshBankPanel("自訂題已清除，回到內建 " + QUESTIONS.length + " 題。作答紀錄保留。");
+  });
+  armButton("bankResetStatsBtn", "重置作答紀錄", function () {
+    qStats = {};
+    lsRemove(QSTATS_KEY);
+    refreshBankPanel("作答紀錄已重置，出題權重回到未見過的狀態。");
+  });
+})();
+
 /* ================= 輸入 ================= */
 document.addEventListener("click", function (e) {
   var act = e.target.closest("[data-action]");
@@ -2438,6 +2775,9 @@ document.addEventListener("click", function (e) {
 var currentChapter = 0;
 document.addEventListener("keydown", function (e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (bankPanelOpen) return; /* 題庫面板開啟中：打字不觸發戰鬥快捷鍵 */
+  var tag = e.target && e.target.tagName;
+  if (tag === "TEXTAREA" || tag === "INPUT") return;
   if (deathReview) return; /* 倒下回顧中：只讓確認按鈕的 Enter / 空格生效 */
   var i = currentChapter, st = quests[i];
   if (!st || !isAvailable(i)) return;
