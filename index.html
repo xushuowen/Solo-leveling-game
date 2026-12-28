@@ -129,6 +129,7 @@
     padding:calc(112px + var(--top)) 50px 0 22px;
   }
   .txt{will-change:transform,opacity;max-width:35em}
+  .txt.dim .quest{pointer-events:none}
   .lv{
     font-family:"Cinzel",serif;font-size:.74rem;font-weight:700;
     letter-spacing:.34em;color:var(--violet);margin-bottom:8px;
@@ -387,22 +388,47 @@
     #toast{left:auto;right:28px;bottom:auto;top:calc(86px + var(--top));transform:translateY(-14px)}
     #toast.show{transform:translateY(0)}
   }
-  /* ---------- 手機比例：內容佔上段、海報佔下段，答題時題目優先 ---------- */
+  /* ---------- 手機比例：固定兩列 header、內容可長於一屏、海報縮成下緣小圖 ---------- */
   @media(max-width:859px){
-    header{gap:4px 6px;padding:calc(6px + var(--top)) 10px 6px}
-    header .brand{font-size:.68rem;letter-spacing:.12em}
-    #soundBtn,#bgmBtn{padding:5px 9px;font-size:.76rem;min-height:36px}
+    /* header 改 grid 固定兩列：標題與音效/音樂同列不重疊，HUD 獨佔第二列，
+       高度固定約 86px，章節內容的 padding-top 才能精準避開 */
+    header{
+      display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;
+      gap:6px;padding:calc(6px + var(--top)) 10px 6px;
+      background:linear-gradient(180deg,rgba(24,18,52,.34),rgba(24,18,52,.16));
+      backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+      border-bottom:1px solid rgba(139,92,246,.28);
+    }
+    header .brand{font-size:.66rem;letter-spacing:.14em;overflow:hidden;text-overflow:ellipsis}
+    header .brand em{display:none}
+    #soundBtn,#bgmBtn{margin-left:0;padding:4px 10px;font-size:.74rem;min-height:34px;white-space:nowrap}
     #counter{display:none}
-    #hud{gap:6px;padding:6px 8px}
+    #hud{grid-column:1/-1;gap:6px;padding:6px 8px}
     #hud .lvbadge{font-size:.8rem}
-    #hud .chip{font-size:.7rem}
-    .bar{min-width:36px}
+    #hud .chip{font-size:.68rem}
+    #hudMode{display:none!important}
+    .bar{min-width:30px}
     .bar label{font-size:.54rem}
-    section{padding:calc(100px + var(--top)) 34px 0 12px}
+    /* 海報舞台縮小貼齊下緣，不再佔半個畫面；封印框只是小圖的邊框 */
+    #stage{
+      bottom:calc(8px + var(--bot));
+      width:min(34vw,calc(21svh * 2 / 3));width:min(34vw,calc(21dvh * 2 / 3));
+    }
+    #frame{border-width:1px;border-color:rgba(139,92,246,.4)}
+    #frame::after{font-size:.68rem;letter-spacing:.34em;text-indent:.34em}
+    /* 終章才放大海報，並在章節下方預留它的位置 */
+    body.finale-view #stage{width:min(74vw,calc(54svh * 2 / 3));width:min(74vw,calc(54dvh * 2 / 3))}
+    body.finale-view section:last-child{padding-bottom:calc(56dvh + 20px + var(--bot))}
+    /* 章節高度隨內容生長（不再硬塞 100dvh），下方預留海報小圖的高度，
+       章節文字與任務面板不會溢出疊到下一章 */
+    section{
+      height:auto;min-height:100svh;min-height:100dvh;
+      padding:calc(96px + var(--top)) 34px calc(23dvh + 18px + var(--bot)) 12px;
+    }
     .txt{max-width:none}
     .lv{font-size:.68rem;margin-bottom:4px}
     h1{font-size:1.55rem}
-    section p{font-size:.88rem;line-height:1.5;margin-top:5px}
+    section p{font-size:.88rem;line-height:1.55;margin-top:5px}
     .quest{max-width:none;margin-top:10px;padding:11px 12px 12px}
     .q-head{margin-bottom:7px}
     .q-title{font-size:1.08rem}
@@ -421,16 +447,26 @@
     #rail button{width:28px;height:34px}
     #toast{max-width:94vw;font-size:.95rem;padding:10px 16px}
     .hint{margin-top:10px}
-    /* 答題專注模式：收起章節文字與海報，整屏留給題目與選項 */
-    body.exam-mode section{padding-top:calc(96px + var(--top))}
+    /* 答題專注模式：收起章節文字、海報、軍團與進度點，整屏留給題目與選項；
+       面板頂端對齊 header 下方，上方文字不被遮住 */
+    body.exam-mode section{padding-top:calc(96px + var(--top));padding-bottom:calc(12px + var(--bot))}
     body.exam-mode section .lv,body.exam-mode section h1,
     body.exam-mode section p,body.exam-mode .hint{display:none}
-    body.exam-mode #stage{width:min(34vw,calc(19svh * 2 / 3));width:min(34vw,calc(19dvh * 2 / 3));opacity:.5}
-    body.exam-mode #shadowArmy{opacity:.55}
+    body.exam-mode #stage,body.exam-mode #shadowArmy,body.exam-mode #rail{opacity:0;visibility:hidden}
+    body.exam-mode #toast{opacity:0!important;pointer-events:none}
     body.exam-mode .quest{
-      max-height:calc(100svh - 112px - var(--bot));max-height:calc(100dvh - 112px - var(--bot));
+      margin-top:0;
+      max-height:calc(100svh - 108px - var(--top) - var(--bot));
+      max-height:calc(100dvh - 108px - var(--top) - var(--bot));
       overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
     }
+    /* 答題面板壓縮非題目部分，讓題幹與四個選項盡量一屏看完 */
+    body.exam-mode .q-head{display:none}
+    body.exam-mode .enemy.compact .portrait{display:none}
+    body.exam-mode .exam{margin-top:8px;padding-top:8px}
+    body.exam-mode .exam-q{font-size:1.2rem;line-height:1.55}
+    body.exam-mode .exam-opts{gap:8px;margin-top:10px}
+    body.exam-mode .exam-opt{min-height:56px;font-size:1.05rem;padding:10px 13px}
   }
   @media(max-width:380px){
     header .brand em{display:none}
@@ -1378,10 +1414,21 @@ function finaleHTML() {
     '<div><b>' + rank + '</b><span>獵人評級</span></div></div>' + actions;
 }
 
+var wasExamMode = false;
 function renderAll() {
   /* 答題中切換專注模式（手機版收起章節文字與海報，題目佔滿畫面） */
-  document.body.classList.toggle("exam-mode",
-    quests.some(function (st) { return !!st.pending; }));
+  var examNow = quests.some(function (st) { return !!st.pending; });
+  document.body.classList.toggle("exam-mode", examNow);
+  /* 答完題章節文字回來會把面板往下推：手機版把面板頂端重新對齊 header 下方，
+     正解解析與行動按鈕不被上方文字或 header 遮住 */
+  if (wasExamMode && !examNow && matchMedia("(max-width: 859px)").matches) {
+    var panel = document.getElementById("quest" + currentChapter);
+    if (panel) {
+      var y = panel.getBoundingClientRect().top + scrollY - 96;
+      scrollTo({ top: Math.max(0, y), behavior: "instant" });
+    }
+  }
+  wasExamMode = examNow;
   for (var i = 0; i < 7; i++) renderQuest(i);
   renderHUD();
 }
@@ -1833,6 +1880,13 @@ function doAction(action, i, opt) {
                  ticker: setInterval(function () { tickQuestion(i); }, 100) };
   SFX.skill();
   renderAll();
+  /* 手機版出題瞬間把章節頂端對齊畫面頂（內容 padding 已避開 header），
+     題目上方不被 header/HUD 遮住，也不用在倒數中自己捲 */
+  if (matchMedia("(max-width: 859px)").matches) {
+    scrollTo({ top: main.children[i].offsetTop, behavior: "instant" });
+    var qp = document.getElementById("quest" + i);
+    if (qp) qp.scrollTop = 0;
+  }
   return;
 }
 
@@ -1900,9 +1954,18 @@ function mix(a, b, k) {
 }
 
 var cur = 0, lastChapter = -1;
+/* 依各章節實際位置算捲動進度：手機版章節高度隨內容生長、不等高，
+   用固定高度除會讓圖層疊合與目前章節判斷逐章偏移 */
+function scrollProgress() {
+  var secs = main.children, y = scrollY + 1;
+  for (var i = 0; i < secs.length - 1; i++) {
+    var top = secs[i].offsetTop, next = secs[i + 1].offsetTop;
+    if (y < next) return i + Math.min(1, Math.max(0, (y - top) / Math.max(1, next - top)));
+  }
+  return secs.length - 1;
+}
 function render() {
-  var h = main.firstElementChild.offsetHeight || innerHeight;
-  var target = Math.min(CHAPTERS.length - 1, Math.max(0, scrollY / h));
+  var target = scrollProgress();
   cur = reduced ? target : cur + (target - cur) * 0.085;
   if (Math.abs(target - cur) < 0.0005) cur = target;
 
@@ -1950,8 +2013,12 @@ function render() {
 
   texts.forEach(function (el, i) {
     var d = cur - i;
-    el.style.opacity = Math.max(0.18, clamp(1.12 - Math.abs(d) * 0.95));
-    el.style.transform = "translateY(" + d * -46 + "px)";
+    /* 相鄰章節只留極淡預覽，不再以高不透明度殘影疊在目前章節上；
+       淡出中的面板停用點擊，避免擋住目前章節的操作 */
+    var op = Math.max(0.12, clamp(1.08 - Math.abs(d) * 1.05));
+    el.style.opacity = op;
+    el.classList.toggle("dim", op < 0.5);
+    el.style.transform = "translateY(" + d * (desktop.matches ? -46 : -16) + "px)";
   });
 
   /* 訓練 / 提取指針 */
@@ -1968,6 +2035,8 @@ function render() {
 
   var chapter = Math.round(cur);
   currentChapter = chapter;
+  /* 終章放大海報（手機版平常是下緣小圖） */
+  document.body.classList.toggle("finale-view", chapter === CHAPTERS.length - 1);
   if (chapter !== lastChapter) {
     lastChapter = chapter;
     dots.forEach(function (d, i) { d.classList.toggle("on", i === chapter); });
