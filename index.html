@@ -237,7 +237,7 @@
   .rank{font-family:"Cinzel",serif;font-size:2rem;font-weight:700;color:#f0abfc;text-shadow:0 0 18px rgba(217,70,239,.8)}
 
   .floater{
-    position:absolute;z-index:5;pointer-events:none;font-family:"Cinzel","Noto Serif TC",serif;font-weight:900;
+    position:absolute;z-index:7;pointer-events:none;font-family:"Cinzel","Noto Serif TC",serif;font-weight:900;
     font-size:2.15rem;letter-spacing:.04em;white-space:nowrap;color:#f0abfc;
     text-shadow:0 0 18px rgba(217,70,239,.85),0 3px 0 rgba(40,8,64,.9),0 5px 16px rgba(0,0,0,.85);
     animation:floatUp 1.15s ease-out forwards;
@@ -327,7 +327,7 @@
   .portrait.flash svg{filter:brightness(3.2) saturate(.2) drop-shadow(0 0 14px #fff)}
   .portrait{transition:background .12s}
   .combo-pop{
-    position:absolute;z-index:4;right:14px;top:44px;pointer-events:none;text-align:right;
+    position:absolute;z-index:7;right:14px;top:44px;pointer-events:none;text-align:right;
     font-family:"Cinzel",serif;font-weight:700;color:#fde68a;
     text-shadow:0 0 16px rgba(245,158,11,.85),0 2px 8px rgba(0,0,0,.8);
     animation:comboPop .8s ease-out forwards;
@@ -336,6 +336,122 @@
   .combo-pop span{font-size:.78rem;letter-spacing:.34em;color:#f0abfc}
   @keyframes comboPop{0%{opacity:0;transform:scale(1.9) rotate(-4deg)}22%{opacity:1;transform:scale(1) rotate(0)}72%{opacity:1}100%{opacity:0;transform:translateY(-14px) scale(.96)}}
   .floater.crit{animation:floatUp 1.15s ease-out forwards}
+
+  /* ---------- 攻擊動畫：匕首突進、斬擊弧光、切痕、火花與衝擊波 ----------
+     攻擊＝單斬；影刃＝三道影斬＋雙匕；君王領域＝影柱＋大衝擊波＋十字斬；
+     暴擊＝金色十字斬；答錯＝揮空，敵人閃避。--ix/--iy 是敵人頭像中心（命中點） */
+  .attack-fx{position:absolute;inset:0;z-index:6;overflow:hidden;border-radius:6px;pointer-events:none}
+  .fx-dim{position:absolute;inset:0;opacity:0;animation:fxDim .82s ease-out forwards;
+    background:radial-gradient(72% 62% at var(--ix) var(--iy),transparent 26%,rgba(5,2,18,.58) 100%)}
+  .attack-fx.kind-domain .fx-dim{
+    background:radial-gradient(80% 70% at var(--ix) var(--iy),rgba(124,58,237,.22) 0,rgba(20,6,44,.72) 78%)}
+  @keyframes fxDim{0%{opacity:0}16%{opacity:1}52%{opacity:.88}100%{opacity:0}}
+  .fx-core{position:absolute;left:var(--ix);top:var(--iy);width:96px;height:96px;margin:-48px 0 0 -48px;
+    border-radius:50%;opacity:0;animation:fxCore .34s ease-out .15s forwards;
+    background:radial-gradient(circle,#fff 0,rgba(216,180,254,.9) 30%,rgba(147,51,234,.35) 55%,transparent 70%)}
+  .attack-fx.crit .fx-core{width:140px;height:140px;margin:-70px 0 0 -70px;
+    background:radial-gradient(circle,#fff 0,rgba(253,230,138,.95) 30%,rgba(245,158,11,.4) 55%,transparent 70%)}
+  @keyframes fxCore{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+  .fx-arc{--arc:clamp(220px,62vw,320px);position:absolute;left:var(--ix);top:var(--iy);
+    width:var(--arc);height:var(--arc);margin:calc(var(--arc) / -2) 0 0 calc(var(--arc) / -2);
+    border-radius:50%;border:14px solid transparent;
+    border-top-color:rgba(255,255,255,.96);border-right-color:rgba(192,132,252,.8);
+    filter:drop-shadow(0 0 12px rgba(168,85,247,.95));
+    -webkit-mask-image:linear-gradient(115deg,transparent 6%,#000 36%,#000 74%,transparent 97%);
+    mask-image:linear-gradient(115deg,transparent 6%,#000 36%,#000 74%,transparent 97%);
+    opacity:0;animation:fxArc .5s cubic-bezier(.16,.84,.3,1) .03s forwards}
+  .fx-arc.rev{border-width:9px;border-top-color:transparent;border-right-color:transparent;
+    border-bottom-color:rgba(232,121,249,.85);border-left-color:rgba(255,255,255,.9);
+    animation-name:fxArcRev;animation-delay:.13s}
+  .attack-fx.kind-skill .fx-arc{border-width:10px}
+  .attack-fx.crit .fx-arc{border-width:18px;border-top-color:#fff7ed;border-right-color:rgba(245,158,11,.9);
+    filter:drop-shadow(0 0 14px rgba(245,158,11,.95))}
+  .attack-fx.crit .fx-arc.rev{border-width:12px;border-bottom-color:rgba(217,70,239,.9);border-left-color:#fff7ed}
+  .attack-fx.blocked .fx-arc{border-top-color:rgba(226,232,240,.9);border-right-color:rgba(100,116,139,.85);
+    filter:drop-shadow(0 0 8px rgba(100,116,139,.9))}
+  @keyframes fxArc{0%{opacity:0;transform:rotate(-118deg) scale(.7)}20%{opacity:1}68%{opacity:1}
+    100%{opacity:0;transform:rotate(42deg) scale(1.14)}}
+  @keyframes fxArcRev{0%{opacity:0;transform:rotate(112deg) scale(.72)}20%{opacity:1}68%{opacity:1}
+    100%{opacity:0;transform:rotate(-40deg) scale(1.12)}}
+  .fx-slash{position:absolute;left:var(--ix);top:calc(var(--iy) + var(--off,0px));
+    width:175%;height:14px;opacity:0;transform-origin:center;
+    background:linear-gradient(90deg,transparent,rgba(167,139,250,.15) 8%,rgba(192,132,252,.92) 32%,#fff 50%,rgba(192,132,252,.92) 68%,rgba(167,139,250,.15) 92%,transparent);
+    clip-path:polygon(0 50%,10% 0,90% 0,100% 50%,90% 100%,10% 100%);
+    filter:drop-shadow(0 0 10px rgba(168,85,247,.95)) drop-shadow(0 0 26px rgba(124,58,237,.75));
+    animation:fxSlash .8s cubic-bezier(.16,.84,.3,1) var(--delay,.14s) forwards}
+  .fx-slash.s1{--rot:-33deg}
+  .fx-slash.s2{--rot:29deg;height:11px}
+  .fx-slash.s3{--rot:-52deg;height:10px}
+  .attack-fx.kind-skill .fx-slash{height:10px;
+    background:linear-gradient(90deg,transparent,rgba(88,28,135,.2) 8%,rgba(147,51,234,.95) 32%,#f5d0fe 50%,rgba(147,51,234,.95) 68%,rgba(88,28,135,.2) 92%,transparent)}
+  .attack-fx.crit .fx-slash{height:18px;
+    background:linear-gradient(90deg,transparent,rgba(245,158,11,.2) 8%,rgba(251,191,36,.95) 32%,#fff 50%,rgba(251,191,36,.95) 68%,rgba(245,158,11,.2) 92%,transparent);
+    filter:drop-shadow(0 0 12px rgba(245,158,11,.95)) drop-shadow(0 0 30px rgba(217,70,239,.8))}
+  .attack-fx.blocked .fx-slash{height:8px;
+    background:linear-gradient(90deg,transparent,rgba(100,116,139,.2) 10%,rgba(148,163,184,.9) 34%,#e2e8f0 50%,rgba(148,163,184,.9) 66%,transparent 92%);
+    filter:drop-shadow(0 0 8px rgba(100,116,139,.9))}
+  .attack-fx.kind-miss .fx-slash{--rot:-24deg;--off:-38px;height:8px;
+    background:linear-gradient(90deg,transparent,rgba(148,163,184,.15) 10%,rgba(203,213,225,.75) 38%,rgba(241,245,249,.9) 52%,transparent 88%);
+    filter:drop-shadow(0 0 7px rgba(148,163,184,.8));
+    animation-name:fxSlashWhiff;animation-duration:.5s}
+  @keyframes fxSlash{
+    0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(0) scaleY(1.7)}
+    14%{opacity:1;transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(1.05) scaleY(1)}
+    52%{opacity:1;transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(1) scaleY(.62)}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(1.02) scaleY(.14)}}
+  @keyframes fxSlashWhiff{
+    0%{opacity:0;transform:translate(-82%,-50%) rotate(var(--rot)) scaleX(.55)}
+    30%{opacity:.95}
+    100%{opacity:0;transform:translate(-18%,-50%) rotate(var(--rot)) scaleX(.9)}}
+  .fx-ring{position:absolute;left:var(--ix);top:var(--iy);width:20px;height:20px;margin:-10px 0 0 -10px;
+    border:3px solid rgba(216,180,254,.95);border-radius:50%;opacity:0;
+    box-shadow:0 0 18px rgba(168,85,247,.9),inset 0 0 12px rgba(168,85,247,.7);
+    animation:fxRing .55s ease-out .17s forwards}
+  .fx-ring.r2{animation-delay:.3s;border-width:2px}
+  .attack-fx.kind-domain .fx-ring{border-width:5px;animation-duration:.85s;animation-delay:.12s}
+  .attack-fx.kind-domain .fx-ring.r2{animation-delay:.32s;border-width:3px}
+  .attack-fx.crit .fx-ring{border-color:rgba(253,230,138,.98);
+    box-shadow:0 0 20px rgba(245,158,11,.95),inset 0 0 14px rgba(245,158,11,.75)}
+  @keyframes fxRing{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(11)}}
+  .attack-fx.kind-domain .fx-ring{animation-name:fxRingBig}
+  @keyframes fxRingBig{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(30)}}
+  .fx-spark{position:absolute;left:var(--ix);top:var(--iy);width:28px;height:3px;border-radius:99px;
+    background:linear-gradient(90deg,transparent,rgba(216,180,254,.9) 55%,#fff);
+    transform-origin:0 50%;opacity:0;animation:fxSpark .5s ease-out .17s forwards}
+  .attack-fx.crit .fx-spark{background:linear-gradient(90deg,transparent,rgba(251,191,36,.95) 55%,#fff)}
+  .attack-fx.blocked .fx-spark{background:linear-gradient(90deg,transparent,rgba(148,163,184,.9) 55%,#f1f5f9)}
+  @keyframes fxSpark{0%{opacity:1;transform:rotate(var(--a)) translateX(8px) scaleX(.4)}
+    100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scaleX(1.2)}}
+  .fx-blade{position:absolute;left:var(--ix);top:var(--iy);width:94px;height:94px;margin:-47px 0 0 -47px;
+    opacity:0;filter:drop-shadow(0 0 10px rgba(168,85,247,.95));
+    animation:fxBlade .48s cubic-bezier(.16,.84,.3,1) forwards}
+  .fx-blade.b2{width:76px;height:76px;margin:-8px 0 0 -72px;animation-delay:.13s;opacity:0}
+  .attack-fx.kind-miss .fx-blade{margin-top:-86px;animation-name:fxBladeMiss;animation-duration:.5s;
+    filter:drop-shadow(0 0 7px rgba(148,163,184,.85))}
+  @keyframes fxBlade{
+    0%{opacity:0;transform:translate(-108px,86px) rotate(-18deg) scale(.9)}
+    16%{opacity:1}
+    42%{opacity:1;transform:translate(10px,-10px) rotate(3deg) scale(1.06)}
+    72%{opacity:.92;transform:translate(56px,-44px) rotate(10deg)}
+    100%{opacity:0;transform:translate(86px,-68px) rotate(13deg)}}
+  @keyframes fxBladeMiss{
+    0%{opacity:0;transform:translate(-112px,26px) rotate(-14deg) scale(.92)}
+    20%{opacity:1}
+    100%{opacity:0;transform:translate(96px,-34px) rotate(8deg)}}
+  .fx-pillar{position:absolute;bottom:0;width:36px;height:82%;opacity:0;transform-origin:bottom;
+    background:linear-gradient(180deg,transparent,rgba(124,58,237,.3) 34%,rgba(76,29,149,.82));
+    clip-path:polygon(50% 0,100% 13%,86% 100%,14% 100%,0 13%);
+    filter:drop-shadow(0 0 12px rgba(124,58,237,.85));
+    animation:fxPillar .85s ease-out forwards}
+  @keyframes fxPillar{0%{opacity:0;transform:scaleY(0)}26%{opacity:.95;transform:scaleY(1.07)}
+    58%{opacity:.9;transform:scaleY(1)}100%{opacity:0;transform:scaleY(1)}}
+  /* 命中擊退與揮空閃避 */
+  .portrait.knock{animation:portraitKnock .48s ease-out}
+  @keyframes portraitKnock{0%{transform:translate(0,0)}26%{transform:translate(15px,-5px) rotate(3.5deg)}
+    55%{transform:translate(-4px,2px) rotate(-1.5deg)}100%{transform:translate(0,0)}}
+  .portrait.dodge{animation:portraitDodge .55s ease-out}
+  @keyframes portraitDodge{0%{transform:translate(0,0)}30%{transform:translate(30px,7px) rotate(4deg)}
+    62%{transform:translate(24px,4px) rotate(2.5deg)}100%{transform:translate(0,0)}}
 
   /* ---------- 影子軍團（畫面邊緣跟隨） ---------- */
   #shadowArmy{
@@ -532,7 +648,8 @@
 
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .hint::after,.portrait.hit,#hud.shake,.quest.shake-soft,.quest.shake-hard,.soldier{animation:none}
+    .hint::after,.portrait.hit,.portrait.knock,.portrait.dodge,#hud.shake,.quest.shake-soft,.quest.shake-hard,.soldier{animation:none}
+    .attack-fx{display:none}
     .death-card{animation:none}
     .combo-pop{animation-duration:.01s}
     .floater{animation-duration:.01s}
@@ -1087,41 +1204,149 @@ function isAvailable(i) { return i === 0 || quests[i - 1].status === "done"; }
 function rand(a, b) { return a + Math.random() * (b - a); }
 function randInt(a, b) { return Math.round(rand(a, b)); }
 
-/* ================= 音效（合成，無外部檔案） ================= */
+/* ================= 音效與 BGM（合成，無外部檔案） =================
+   手機 / 平板無聲的主因與對策：
+   1) iOS / Android 瀏覽器規定 AudioContext 必須在使用者手勢中建立或 resume，
+      但戰鬥音效多半在 setTimeout 結算時才觸發（已離開手勢），resume 會被擋。
+      → 第一次 pointerdown / touchend / click / keydown 就先建立並解鎖，
+        之後所有延遲音效都走已 running 的 context。
+   2) iOS 靜音開關會讓 WebAudio 整個沒聲音（但 <audio> 媒體播放不會）。
+      → 解鎖時同時播一段無聲的 <audio> 迴圈，把音訊工作階段切到播放類別，
+        合成音效與 BGM 就不再被靜音開關擋下（媒體音量鍵仍可控制）。
+   3) 切到背景、來電後 context 會變 suspended / interrupted，回前景時要 resume。
+   4) 原音量太小（增益 0.03–0.08、BGM 再乘 0.14），手機喇叭幾乎聽不到，
+      且低頻在小喇叭放不出來。→ 主增益拉高 + 壓縮器防爆音，
+      每個音都疊一層中頻諧波，讓手機喇叭也聽得到低沉感。 */
+var sfxGain = null, masterComp = null, audioUnlocked = false, silentMedia = null;
+
+function ensureAudio() {
+  if (audioCtx) return audioCtx;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  audioCtx = new AC();
+  masterComp = audioCtx.createDynamicsCompressor();
+  masterComp.threshold.value = -18;
+  masterComp.knee.value = 18;
+  masterComp.ratio.value = 8;
+  masterComp.attack.value = 0.004;
+  masterComp.release.value = 0.24;
+  masterComp.connect(audioCtx.destination);
+  sfxGain = audioCtx.createGain();
+  sfxGain.gain.value = 2.6; /* 手機喇叭要聽得見，靠壓縮器擋爆音 */
+  sfxGain.connect(masterComp);
+  /* 被系統中斷（來電、切背景）後，一回到可播狀態就自動續上 BGM 排程 */
+  audioCtx.onstatechange = function () {
+    if (audioCtx.state === "running" && bgmOn) bgmNext = Math.max(bgmNext, audioCtx.currentTime + 0.06);
+  };
+  return audioCtx;
+}
+
+/* 無聲 WAV（程式產生）：讓 iOS 把音訊工作階段切到播放類別，繞過靜音開關擋 WebAudio */
+function startSilentMedia() {
+  if (silentMedia) {
+    if (silentMedia.paused) { var pr = silentMedia.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    return;
+  }
+  try {
+    var rate = 8000, secs = 1, n = rate * secs;
+    var buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    function wstr(off, str) { for (var i = 0; i < str.length; i++) v.setUint8(off + i, str.charCodeAt(i)); }
+    wstr(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); wstr(8, "WAVEfmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    wstr(36, "data"); v.setUint32(40, n * 2, true);
+    /* 極小振幅（近乎無聲）而非全零，避免被系統當成無效媒體 */
+    for (var i = 0; i < n; i++) v.setInt16(44 + i * 2, (i % 2 ? 1 : -1), true);
+    silentMedia = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+    silentMedia.loop = true;
+    silentMedia.volume = 0.01;
+    silentMedia.setAttribute("playsinline", "");
+    var p = silentMedia.play();
+    if (p && p.catch) p.catch(function () { silentMedia = null; });
+  } catch (e) { /* 失敗不影響遊戲，WebAudio 本身仍可運作 */ }
+}
+
+function unlockAudio() {
+  try {
+    if (!ensureAudio()) return;
+    startSilentMedia();
+    if (audioCtx.state !== "running") {
+      var r = audioCtx.resume();
+      if (r && r.catch) r.catch(function () {});
+    }
+    if (!audioUnlocked) {
+      /* 在手勢中播一個無聲 buffer，正式解鎖 iOS 的 WebAudio */
+      var src = audioCtx.createBufferSource();
+      src.buffer = audioCtx.createBuffer(1, 1, 22050);
+      src.connect(audioCtx.destination);
+      src.start(0);
+      audioUnlocked = true;
+    }
+    if (bgmOn) bgmNext = Math.max(bgmNext, audioCtx.currentTime + 0.06);
+  } catch (e) { /* 音效失敗不影響遊戲 */ }
+}
+/* 任何第一次互動都先解鎖；之後每次互動也順手 resume（處理 interrupted） */
+["pointerdown", "touchend", "click", "keydown"].forEach(function (ev) {
+  document.addEventListener(ev, unlockAudio, { capture: true, passive: true });
+});
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden && (soundOn || bgmOn)) unlockAudio();
+});
+addEventListener("pageshow", function () { if (soundOn || bgmOn) unlockAudio(); });
+addEventListener("focus", function () { if (bgmOn) unlockAudio(); });
+
 function tone(freq, dur, type, vol, slideTo, delay) {
   if (!soundOn) return;
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    var t = audioCtx.currentTime + (delay || 0);
+    if (!ensureAudio()) return;
+    if (audioCtx.state !== "running") {
+      /* 還沒解鎖（例如結算的延遲音效先到）：嘗試 resume，成功後在 0.4 秒內補播 */
+      var at = Date.now(), args = arguments;
+      var r = audioCtx.resume();
+      if (r && r.then) r.then(function () {
+        if (Date.now() - at < 400 && audioCtx.state === "running") tone.apply(null, args);
+      }).catch(function () {});
+      return;
+    }
+    var t = audioCtx.currentTime + 0.01 + (delay || 0);
     var o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
-    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
     g.gain.setValueAtTime(vol || 0.08, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(t); o.stop(t + dur + 0.02);
+    o.connect(g); g.connect(sfxGain);
+    o.start(t); o.stop(t + dur + 0.05);
   } catch (e) { /* 音效失敗不影響遊戲 */ }
 }
+/* 低沉磅礡：每個重擊都疊 sub 低頻下墜 + 中頻諧波（手機喇叭聽得到的那一層） */
+function boom(vol, delay) {
+  tone(110, 0.5, "sine", vol, 38, delay || 0);
+  tone(220, 0.32, "triangle", vol * 0.55, 82, delay || 0);
+}
 var SFX = {
-  hit:   function () { tone(720, 0.14, "sawtooth", 0.05, 160); },
-  crit:  function () { tone(1100, 0.2, "sawtooth", 0.07, 220); tone(1560, 0.16, "square", 0.03, 400, 0.03); },
-  skill: function () { tone(300, 0.3, "sawtooth", 0.06, 1400); },
-  hurt:  function () { tone(150, 0.22, "triangle", 0.1, 70); },
-  armor: function () { tone(1400, 0.12, "square", 0.035, 700); tone(2100, 0.08, "square", 0.02, 1200, 0.02); },
-  armorBreak: function () { tone(900, 0.3, "sawtooth", 0.07, 180); tone(500, 0.36, "square", 0.05, 90, 0.05); },
-  heal:  function () { tone(660, 0.18, "sine", 0.07); tone(990, 0.24, "sine", 0.07, null, 0.1); },
-  level: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.26, "triangle", 0.08, null, i * 0.09); }); },
-  arise: function () { tone(196, 0.7, "sine", 0.1, 392); tone(587, 0.6, "triangle", 0.06, null, 0.18); },
-  fail:  function () { tone(220, 0.3, "triangle", 0.07, 110); }
+  hit:   function () { tone(360, 0.16, "sawtooth", 0.055, 90); boom(0.11); },
+  crit:  function () { tone(660, 0.24, "sawtooth", 0.07, 130); tone(990, 0.18, "square", 0.03, 240, 0.03); boom(0.17); boom(0.1, 0.09); },
+  skill: function () { tone(180, 0.34, "sawtooth", 0.06, 720); tone(90, 0.34, "sine", 0.09, 180); },
+  slash: function () { tone(950, 0.17, "sawtooth", 0.04, 170); tone(1500, 0.11, "square", 0.016, 340, 0.02); },
+  domain: function () { tone(55, 0.9, "sine", 0.16, 110); tone(110, 0.8, "triangle", 0.1, 220, 0.05); tone(196, 0.7, "triangle", 0.07, 392, 0.12); boom(0.14, 0.04); },
+  hurt:  function () { tone(120, 0.26, "triangle", 0.11, 52); boom(0.09); },
+  armor: function () { tone(880, 0.13, "square", 0.04, 440); tone(1320, 0.09, "square", 0.022, 760, 0.02); },
+  armorBreak: function () { tone(620, 0.34, "sawtooth", 0.075, 110); tone(340, 0.4, "square", 0.055, 58, 0.05); boom(0.13, 0.03); },
+  heal:  function () { tone(392, 0.22, "sine", 0.075); tone(587, 0.3, "sine", 0.075, null, 0.11); },
+  level: function () { [262, 330, 392, 523].forEach(function (f, i) { tone(f, 0.42, "triangle", 0.09, null, i * 0.1); tone(f / 2, 0.5, "sine", 0.07, null, i * 0.1); }); boom(0.1, 0.3); },
+  arise: function () { tone(98, 0.95, "sine", 0.14, 196); tone(147, 0.85, "triangle", 0.09, 294, 0.14); tone(294, 0.75, "triangle", 0.06, null, 0.26); boom(0.12); },
+  fail:  function () { tone(165, 0.36, "triangle", 0.08, 82); }
 };
 document.getElementById("soundBtn").addEventListener("click", function () {
   soundOn = !soundOn;
   this.textContent = "音效：" + (soundOn ? "開" : "關");
-  if (soundOn) SFX.heal();
+  if (soundOn) { unlockAudio(); SFX.heal(); }
 });
 
-/* BGM：D 小調暗黑循環（Dm – B♭ – F – A），Boss 戰時節奏加快並加入低音脈衝 */
+/* BGM：低沉磅礡的 D 小調進行（Dm – B♭ – F – A）。
+   每小節：sub 低音根音 + 五度、鋸齒弦樂墊（低通壓暗）、太鼓式低頻脈衝、
+   低八度琶音。Boss 戰節奏加快、鼓點加密。 */
 var bgmOn = false, bgmTimer = null, bgmGain = null, bgmStep = 0, bgmNext = 0;
 var BGM_CHORDS = [
   { bass:73.42, notes:[293.66, 349.23, 440.00, 587.33] },
@@ -1130,27 +1355,58 @@ var BGM_CHORDS = [
   { bass:55.00, notes:[220.00, 277.18, 329.63, 440.00] }
 ];
 var BGM_ARP = [0, 1, 2, 3, 2, 1, 2, 3];
-function bgmNote(freq, t, dur, type, vol) {
+function bgmNote(freq, t, dur, type, vol, slideTo) {
   var o = audioCtx.createOscillator(), g = audioCtx.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.03);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.04);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g); g.connect(bgmGain);
   o.start(t); o.stop(t + dur + 0.05);
 }
+/* 弦樂墊：雙鋸齒微失諧 + 低通，壓暗成磅礡的底層 */
+function bgmPad(freq, t, dur, vol) {
+  var f = audioCtx.createBiquadFilter();
+  f.type = "lowpass"; f.frequency.value = 720; f.Q.value = 0.6;
+  var g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  f.connect(g); g.connect(bgmGain);
+  [-6, 6].forEach(function (cents) {
+    var o = audioCtx.createOscillator();
+    o.type = "sawtooth"; o.frequency.value = freq; o.detune.value = cents;
+    o.connect(f); o.start(t); o.stop(t + dur + 0.05);
+  });
+}
+/* 太鼓：低頻正弦快速下墜，手機喇叭靠 150Hz 起音那一層聽見 */
+function bgmDrum(t, vol) {
+  bgmNote(150, t, 0.42, "sine", vol, 44);
+  bgmNote(300, t, 0.16, "triangle", vol * 0.35, 110);
+}
 function bgmSchedule() {
+  if (!bgmOn || !audioCtx || audioCtx.state !== "running") return;
+  /* 被中斷過：排程時間已落後就直接對齊現在，避免一次補播一大串舊音符爆音 */
+  if (bgmNext < audioCtx.currentTime) bgmNext = audioCtx.currentTime + 0.06;
   var bossFight = currentChapter === 5 && quests[5] && quests[5].status === "fighting";
-  var stepDur = bossFight ? 0.32 : 0.44;
+  var stepDur = bossFight ? 0.34 : 0.46;
   while (bgmNext < audioCtx.currentTime + 0.7) {
     var chord = BGM_CHORDS[Math.floor(bgmStep / 8) % 4];
     var step = bgmStep % 8;
     if (step === 0) {
-      bgmNote(chord.bass, bgmNext, stepDur * 8, "sine", 0.5);
-      chord.notes.forEach(function (f) { bgmNote(f / 2, bgmNext, stepDur * 8, "triangle", 0.07); });
+      /* 根音 sub + 上方八度諧波 + 五度，整小節墊底 */
+      bgmNote(chord.bass, bgmNext, stepDur * 8, "sine", 0.62);
+      bgmNote(chord.bass * 2, bgmNext, stepDur * 8, "triangle", 0.2);
+      bgmNote(chord.bass * 3, bgmNext, stepDur * 8, "sine", 0.14);
+      chord.notes.forEach(function (f) { bgmPad(f / 2, bgmNext, stepDur * 8, 0.075); });
+      bgmDrum(bgmNext, 0.85);
     }
-    bgmNote(chord.notes[BGM_ARP[step]], bgmNext, stepDur * 1.6, "triangle", 0.16);
-    if (bossFight && step % 2 === 0) bgmNote(chord.bass / 2, bgmNext, 0.16, "sine", 0.65);
+    if (step === 4) bgmDrum(bgmNext, 0.55);
+    if (bossFight && step % 2 === 0 && step !== 0 && step !== 4) bgmDrum(bgmNext, 0.4);
+    /* 琶音降八度、放慢呼吸感，不再是輕飄飄的高音 */
+    bgmNote(chord.notes[BGM_ARP[step]] / 2, bgmNext, stepDur * 1.9, "triangle", 0.24);
+    bgmNote(chord.notes[BGM_ARP[step]], bgmNext, stepDur * 1.2, "sine", 0.05);
     bgmNext += stepDur;
     bgmStep++;
   }
@@ -1160,20 +1416,32 @@ function setBgm(on) {
   document.getElementById("bgmBtn").textContent = "音樂：" + (on ? "開" : "關");
   if (on) {
     try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      unlockAudio(); /* 在按鈕手勢中建立 + resume + 切播放類別 */
+      if (!audioCtx) { bgmOn = false; return; }
+      if (bgmGain) { try { bgmGain.disconnect(); } catch (e) {} }
       bgmGain = audioCtx.createGain();
-      bgmGain.gain.value = 0.14;
-      bgmGain.connect(audioCtx.destination);
+      bgmGain.gain.value = 0.42; /* 原 0.14 在手機喇叭幾乎無聲 */
+      bgmGain.connect(masterComp);
       bgmStep = 0; bgmNext = audioCtx.currentTime + 0.06;
       bgmSchedule();
+      clearInterval(bgmTimer);
       bgmTimer = setInterval(bgmSchedule, 220);
+      /* resume 是非同步的：running 之後再排一次，確保第一小節出得來 */
+      if (audioCtx.state !== "running") {
+        var r = audioCtx.resume();
+        if (r && r.then) r.then(function () {
+          bgmNext = Math.max(bgmNext, audioCtx.currentTime + 0.06);
+          bgmSchedule();
+        }).catch(function () {});
+      }
     } catch (e) { bgmOn = false; }
   } else {
     clearInterval(bgmTimer); bgmTimer = null;
     if (bgmGain) {
       var g = bgmGain; bgmGain = null;
       try {
+        g.gain.cancelScheduledValues(audioCtx.currentTime);
+        g.gain.setValueAtTime(g.gain.value, audioCtx.currentTime);
         g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
         setTimeout(function () { try { g.disconnect(); } catch (e) {} }, 350);
       } catch (e) {}
@@ -1271,8 +1539,9 @@ function hitFeedback(i, crit, shakeOnly) {
   var panel = document.getElementById("quest" + i);
   var portrait = document.getElementById("portrait" + i);
   if (portrait && !shakeOnly) {
-    portrait.classList.add("flash", "hit");
+    portrait.classList.add("flash", "hit", "knock");
     setTimeout(function () { portrait.classList.remove("flash"); }, crit ? 190 : 120);
+    setTimeout(function () { portrait.classList.remove("hit", "knock"); }, 520);
   }
   if (panel && !reduced) {
     var cls = crit ? "shake-hard" : "shake-soft";
@@ -1295,6 +1564,85 @@ function hitFeedback(i, crit, shakeOnly) {
     panel.appendChild(c);
     setTimeout(function () { c.remove(); }, 850);
   }
+}
+
+/* 攻擊動畫：以敵人頭像中心為命中點，匕首突進＋斬擊弧光＋切痕＋火花＋衝擊波。
+   kind: attack 單斬 / skill 三道影斬雙匕 / domain 影柱大衝擊波十字斬 / miss 揮空閃避 */
+var DAGGER_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+  '<path d="M92 8 L49 61 L39 51 Z" fill="#e9d5ff" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round"/>' +
+  '<path d="M86 14 L47 53" stroke="#a855f7" stroke-width="2.4" stroke-linecap="round"/>' +
+  '<path d="M31 43 L57 69" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>' +
+  '<path d="M42 58 L25 75" stroke="#1e1b3a" stroke-width="9" stroke-linecap="round"/>' +
+  '<circle cx="20" cy="80" r="6" fill="#7c3aed" stroke="#c084fc" stroke-width="2"/></svg>';
+function attackFX(i, kind, crit, blocked) {
+  if (reduced) return;
+  var panel = document.getElementById("quest" + i);
+  if (!panel) return;
+  var old = panel.querySelector(".attack-fx");
+  if (old) old.remove();
+  /* 命中點 = 敵人頭像中心（相對面板）；頭像被收起時退回面板左上區 */
+  var pr = panel.getBoundingClientRect();
+  var portrait = document.getElementById("portrait" + i);
+  var ix = pr.width * 0.2, iy = pr.height * 0.3;
+  if (portrait) {
+    var er = portrait.getBoundingClientRect();
+    if (er.width > 0) {
+      ix = er.left - pr.left + er.width / 2;
+      iy = er.top - pr.top + er.height / 2;
+    }
+  }
+  var html = '<i class="fx-dim"></i>';
+  if (kind === "domain") {
+    [6, 24, 46, 68, 88].forEach(function (left, k) {
+      html += '<i class="fx-pillar" style="left:' + left + '%;animation-delay:' + (k * 0.06) + 's"></i>';
+    });
+  }
+  if (kind !== "miss") html += '<i class="fx-core"></i><i class="fx-arc"></i>';
+  if (kind === "skill" || kind === "domain" || crit) html += '<i class="fx-arc rev"></i>';
+  if (kind === "attack") {
+    html += '<i class="fx-slash s1"></i>';
+    if (crit) html += '<i class="fx-slash s2" style="--delay:.22s"></i>';
+  } else if (kind === "skill") {
+    html += '<i class="fx-slash s1" style="--off:-24px;--delay:.1s"></i>' +
+            '<i class="fx-slash s2" style="--rot:-16deg;--delay:.18s"></i>' +
+            '<i class="fx-slash s3" style="--off:24px;--delay:.26s"></i>';
+  } else if (kind === "domain") {
+    html += '<i class="fx-slash s1" style="--delay:.16s"></i>' +
+            '<i class="fx-slash s2" style="--delay:.24s"></i>';
+  } else { /* miss：揮空 */
+    html += '<i class="fx-slash s1"></i>';
+  }
+  if (kind !== "miss") {
+    html += '<i class="fx-ring"></i>';
+    if (kind === "domain" || crit) html += '<i class="fx-ring r2"></i>';
+    var sparks = kind === "domain" ? 16 : kind === "skill" ? 13 : 9;
+    if (crit) sparks += 6;
+    if (blocked) sparks = Math.ceil(sparks / 2);
+    for (var k = 0; k < sparks; k++) {
+      var ang = Math.round(k * 360 / sparks + randInt(-14, 14));
+      var dist = randInt(66, crit || kind === "domain" ? 160 : 132);
+      html += '<i class="fx-spark" style="--a:' + ang + 'deg;--d:' + dist +
+              'px;animation-delay:' + (0.16 + (k % 4) * 0.03) + 's"></i>';
+    }
+  }
+  if (kind === "attack" || kind === "skill" || kind === "miss") {
+    html += '<span class="fx-blade">' + DAGGER_SVG + '</span>';
+    if (kind === "skill") html += '<span class="fx-blade b2">' + DAGGER_SVG + '</span>';
+  }
+  var fx = document.createElement("div");
+  fx.className = "attack-fx kind-" + kind + (crit ? " crit" : "") + (blocked ? " blocked" : "");
+  fx.setAttribute("aria-hidden", "true");
+  fx.style.setProperty("--ix", Math.round(ix) + "px");
+  fx.style.setProperty("--iy", Math.round(iy) + "px");
+  fx.innerHTML = html;
+  panel.appendChild(fx);
+  if (kind === "miss" && portrait) {
+    portrait.classList.remove("dodge");
+    void portrait.offsetWidth;
+    portrait.classList.add("dodge");
+    setTimeout(function () { portrait.classList.remove("dodge"); }, 580);
+  }
+  setTimeout(function () { fx.remove(); }, 1000);
 }
 
 var toastTimer = null;
@@ -1848,7 +2196,16 @@ function resolveAnswer(i, chosen) {
     }
     SFX.fail();
     renderAll();
-    floater(i, wrongFloat, wrongCls);
+    if (action === "attack" || action === "skill" || action === "domain") {
+      /* 攻擊答錯：匕首揮空、敵人閃避，MISS 字在揮空後才跳出 */
+      attackFX(i, "miss", false);
+      SFX.slash();
+      setTimeout(function () {
+        if (token === battleToken) floater(i, wrongFloat, wrongCls);
+      }, reduced ? 0 : 180);
+    } else {
+      floater(i, wrongFloat, wrongCls);
+    }
     setTimeout(function () { enemyTurn(i, token); }, 1000);
     return;
   }
@@ -1907,23 +2264,25 @@ function resolveAnswer(i, chosen) {
            "！對 <b>" + q.name + "</b> 造成 <b>" + dmg + "</b> 傷害" + note +
            (shadowDmg ? "，影子軍團全體撲上突襲（其中 <b>" + shadowDmg + "</b> 來自軍團）" : "") +
            "。<br>" + answerLine;
-  if (action === "attack") SFX.hit(); else SFX.skill();
-  if (hit.crit) SFX.crit();
-
-  if (st.enemyHp <= 0) {
+  /* 攻擊動畫先行：匕首突進與斬擊約 190ms 後命中，傷害數字、擊退、
+     閃白與軍團撲擊都等命中瞬間才一起爆發；敵人反擊也延後到動畫演完 */
+  var killed = st.enemyHp <= 0;
+  if (killed) {
     st.enemyHp = 0; st.busy = false;
     victory(i, st.log);
-    renderAll();
+  }
+  renderAll();
+  attackFX(i, action, hit.crit, !!note);
+  if (action === "domain") SFX.domain(); else SFX.slash();
+  setTimeout(function () {
+    if (token !== battleToken) return;
+    if (action === "attack") SFX.hit(); else SFX.skill();
+    if (hit.crit) SFX.crit();
     floater(i, (hit.crit ? "CRIT " : "") + "-" + dmg, hit.crit ? "crit" : "");
     hitFeedback(i, hit.crit);
     armyPounce(i === 5);
-    return;
-  }
-  renderAll();
-  floater(i, (hit.crit ? "CRIT " : "") + "-" + dmg, hit.crit ? "crit" : "");
-  hitFeedback(i, hit.crit);
-  armyPounce(i === 5);
-  setTimeout(function () { enemyTurn(i, token); }, 650);
+  }, reduced ? 0 : 190);
+  if (!killed) setTimeout(function () { enemyTurn(i, token); }, reduced ? 650 : 980);
 }
 
 function doAction(action, i, opt) {
