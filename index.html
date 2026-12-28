@@ -103,6 +103,10 @@
   .bar .track{height:7px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:2px}
   .bar .fill{height:100%;border-radius:99px;transition:width .45s ease}
   #hpFill{background:linear-gradient(90deg,#e11d48,#fb7185)}
+  /* 護甲：銀灰分段甲片，扣完就沒了、不會回復 */
+  #armorFill{background:repeating-linear-gradient(90deg,#cbd5e1 0 9px,#64748b 9px 11px)}
+  #armorBar.broken label{color:#fda4af}
+  #armorBar.broken .track{background:rgba(225,29,72,.22)}
   #mpFill{background:linear-gradient(90deg,#2563eb,#38bdf8)}
   #expFill{background:linear-gradient(90deg,#7c3aed,#c084fc)}
   #hud .chip{font-size:.78rem;font-weight:600;white-space:nowrap;color:#dbeafe}
@@ -240,6 +244,8 @@
   }
   .floater.crit{color:#fde68a;font-size:2.75rem;text-shadow:0 0 22px rgba(245,158,11,.95),0 3px 0 rgba(69,26,3,.9),0 5px 16px rgba(0,0,0,.85)}
   .floater.miss{color:#fda4af;font-size:2.5rem;letter-spacing:.14em;text-shadow:0 0 20px rgba(244,63,94,.9),0 3px 0 rgba(76,5,25,.9),0 5px 16px rgba(0,0,0,.85)}
+  .floater.armor{color:#e2e8f0;font-size:2rem;text-shadow:0 0 18px rgba(148,163,184,.95),0 3px 0 rgba(15,23,42,.95),0 5px 16px rgba(0,0,0,.85)}
+  .floater.armor-break{color:#fbbf24;font-size:2.5rem;letter-spacing:.08em;text-shadow:0 0 22px rgba(245,158,11,.95),0 3px 0 rgba(69,26,3,.95),0 5px 16px rgba(0,0,0,.85)}
   .floater.heal{color:#6ee7b7;font-size:2.15rem;text-shadow:0 0 18px rgba(52,211,153,.85),0 3px 0 rgba(2,44,34,.9),0 5px 16px rgba(0,0,0,.85)}
   @keyframes floatUp{0%{opacity:0;transform:translate(-50%,10px) scale(.65)}16%{opacity:1;transform:translate(-50%,0) scale(1.12)}30%{transform:translate(-50%,-6px) scale(1)}100%{opacity:0;transform:translate(-50%,-58px) scale(1.04)}}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
@@ -403,11 +409,11 @@
     header .brand em{display:none}
     #soundBtn,#bgmBtn{margin-left:0;padding:4px 10px;font-size:.74rem;min-height:34px;white-space:nowrap}
     #counter{display:none}
-    #hud{grid-column:1/-1;gap:6px;padding:6px 8px}
-    #hud .lvbadge{font-size:.8rem}
-    #hud .chip{font-size:.68rem}
+    #hud{grid-column:1/-1;gap:5px;padding:6px 8px}
+    #hud .lvbadge{font-size:.76rem}
+    #hud .chip{font-size:.64rem}
     #hudMode{display:none!important}
-    .bar{min-width:30px}
+    .bar{min-width:26px}
     .bar label{font-size:.54rem}
     /* 海報舞台縮小貼齊下緣，不再佔半個畫面；封印框只是小圖的邊框 */
     #stage{
@@ -561,6 +567,7 @@
   <div id="hud" aria-label="玩家狀態">
     <span class="lvbadge" id="hudLv">LV.1</span>
     <div class="bar"><label><span>HP</span><span id="hpNum"></span></label><div class="track"><div class="fill" id="hpFill"></div></div></div>
+    <div class="bar" id="armorBar" title="護甲：傷害先扣護甲、扣完才扣 HP；護甲沒了就是沒了，不會回復"><label><span id="armorLabel">護甲</span><span id="armorNum"></span></label><div class="track"><div class="fill" id="armorFill"></div></div></div>
     <div class="bar"><label><span>MP</span><span id="mpNum"></span></label><div class="track"><div class="fill" id="mpFill"></div></div></div>
     <div class="bar"><label><span>EXP</span><span id="expNum"></span></label><div class="track"><div class="fill" id="expFill"></div></div></div>
     <span class="chip" id="hudShadow" title="影子士兵">影子 0</span>
@@ -579,7 +586,7 @@
 <script>
 /* ================= 章節與任務資料 ================= */
 var CHAPTERS = [
-  { lv:"LV. 00", title:"從零開始",   body:"系統已選中你。完成每日任務、收集影子士兵——戰鬥中所有行動都要答國考題判定：攻擊、防禦、喝藥水皆然，答對越快效果越好，答錯防禦失敗、藥水效果減半。守衛越強題目越難：影狼出基礎題、石像與騎士出中等題、刺客與君王只出難題和你的錯題。倒下可原地復活一次，第二次倒下就全部重來——倒下時會先攤開那一題的題目、正解與解析，看完再繼續。捲動前進，把海報一層一層奪回來。", bg:[236,231,221], ink:[34,29,56] },
+  { lv:"LV. 00", title:"從零開始",   body:"系統已選中你。完成每日任務、收集影子士兵——戰鬥中所有行動都要答國考題判定：攻擊、防禦、喝藥水皆然，答對越快效果越好，答錯防禦失敗、藥水效果減半。你有 60 點護甲：傷害先扣護甲、扣完才扣 HP——但護甲沒了就是沒了，防禦、藥水、升級、復活都不會回復，省著用。守衛越強題目越難：影狼出基礎題、石像與騎士出中等題、刺客與君王只出難題和你的錯題。倒下可原地復活一次，第二次倒下就全部重來——倒下時會先攤開那一題的題目、正解與解析，看完再繼續。捲動前進，把海報一層一層奪回來。", bg:[236,231,221], ink:[34,29,56] },
   { lv:"LV. 01", title:"抬起眼",     body:"別人看見你的起點，你要看見自己的終點。目光先到，腳步才跟得上。",                         bg:[217,211,234], ink:[34,29,56] },
   { lv:"LV. 02", title:"王座在望",   body:"王座沒有捷徑，每一階都算數。坐上去之前，先學會站得穩。",                                   bg:[20,26,61],    ink:[240,234,221] },
   { lv:"LV. 03", title:"影之軍團",   body:"熬過的每一天，都會站到你身後。那些沒人看見的努力，最後都成了你的軍團。",                   bg:[44,21,65],    ink:[240,234,221] },
@@ -1045,12 +1052,13 @@ function fmtTime(secs) { return Math.floor(secs / 60) + ":" + ("0" + (secs % 60)
 
 function freshState(keepPlayer) {
   if (keepPlayer && player) {
-    /* 二周目：保留等級、影子軍團與君王領域，狀態全回復 */
+    /* 二周目：保留等級、影子軍團與君王領域，HP / MP 全回復；
+       護甲不回復——剩多少就帶多少進二周目，沒了就是沒了 */
     player.hp = player.maxHp; player.mp = player.maxMp;
     player.potions = Math.max(player.potions, 3) + 1;
     player.combo = 0;
   } else {
-    player = { lv:1, hp:110, maxHp:110, mp:48, maxMp:48, exp:0, expNext:70,
+    player = { lv:1, hp:110, maxHp:110, armor:60, maxArmor:60, mp:48, maxMp:48, exp:0, expNext:70,
                shadows:0, shadowNames:[], shadowIcons:[], shadowPower:0,
                potions:3, combo:0, domain:false };
   }
@@ -1100,6 +1108,8 @@ var SFX = {
   crit:  function () { tone(1100, 0.2, "sawtooth", 0.07, 220); tone(1560, 0.16, "square", 0.03, 400, 0.03); },
   skill: function () { tone(300, 0.3, "sawtooth", 0.06, 1400); },
   hurt:  function () { tone(150, 0.22, "triangle", 0.1, 70); },
+  armor: function () { tone(1400, 0.12, "square", 0.035, 700); tone(2100, 0.08, "square", 0.02, 1200, 0.02); },
+  armorBreak: function () { tone(900, 0.3, "sawtooth", 0.07, 180); tone(500, 0.36, "square", 0.05, 90, 0.05); },
   heal:  function () { tone(660, 0.18, "sine", 0.07); tone(990, 0.24, "sine", 0.07, null, 0.1); },
   level: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.26, "triangle", 0.08, null, i * 0.09); }); },
   arise: function () { tone(196, 0.7, "sine", 0.1, 392); tone(587, 0.6, "triangle", 0.06, null, 0.18); },
@@ -1202,6 +1212,10 @@ function renderHUD() {
   document.getElementById("mpFill").style.width = Math.max(0, player.mp / player.maxMp * 100) + "%";
   document.getElementById("expFill").style.width = Math.min(100, player.exp / player.expNext * 100) + "%";
   document.getElementById("hpNum").textContent = Math.ceil(player.hp) + "/" + player.maxHp;
+  document.getElementById("armorFill").style.width = Math.max(0, player.armor / player.maxArmor * 100) + "%";
+  document.getElementById("armorNum").textContent = Math.ceil(player.armor) + "/" + player.maxArmor;
+  document.getElementById("armorLabel").textContent = player.armor > 0 ? "護甲" : "破甲";
+  document.getElementById("armorBar").classList.toggle("broken", player.armor <= 0);
   document.getElementById("mpNum").textContent = Math.floor(player.mp) + "/" + player.maxMp;
   document.getElementById("expNum").textContent = player.exp + "/" + player.expNext;
   document.getElementById("hudShadow").textContent = "影子 " + player.shadows;
@@ -1297,10 +1311,12 @@ function levelBanner() {
   void el.offsetWidth;
   el.classList.add("show");
 }
-function hurtFlash() {
-  var el = document.getElementById("hurt");
-  el.style.opacity = 1;
-  setTimeout(function () { el.style.opacity = 0; }, 90);
+function hurtFlash(armorOnly) {
+  if (!armorOnly) {
+    var el = document.getElementById("hurt");
+    el.style.opacity = 1;
+    setTimeout(function () { el.style.opacity = 0; }, 90);
+  }
   var hud = document.getElementById("hud");
   hud.classList.remove("shake"); void hud.offsetWidth; hud.classList.add("shake");
 }
@@ -1401,7 +1417,7 @@ function renderQuest(i) {
   }
   var dis = st.busy ? " disabled" : "";
   el.innerHTML = headHTML(i === 5 ? "BOSS 戰" : "討伐中") + enemyBlock +
-    '<div class="q-log" aria-live="polite">' + (st.log || "系統：偵測到敵意。所有行動都要答國考題判定——攻擊、防禦、藥水皆然，答對越快效果越好；答錯防禦失敗、藥水效果減半。擊敗守衛，解封海報圖層「" + q.layer + "」。") + '</div>' +
+    '<div class="q-log" aria-live="polite">' + (st.log || "系統：偵測到敵意。護甲（剩 " + Math.ceil(player.armor) + "）先擋傷害、扣完才扣 HP，沒了不會回復。所有行動都要答國考題判定——攻擊、防禦、藥水皆然，答對越快效果越好；答錯防禦失敗、藥水效果減半。擊敗守衛，解封海報圖層「" + q.layer + "」。") + '</div>' +
     '<div class="q-actions">' +
     '<button class="act primary" data-action="attack" data-chapter="' + i + '"' + dis + '>攻擊<small>答國考題判定 · 鍵 1</small></button>' +
     '<button class="act" data-action="skill" data-chapter="' + i + '"' + (st.busy || player.mp < 16 ? " disabled" : "") + '>影刃<small>16 MP · 破防 · 答題判定</small></button>' +
@@ -1445,7 +1461,7 @@ function finaleHTML() {
     '<button class="act" style="min-height:36px;padding:2px 12px;font-size:.8rem;white-space:nowrap;flex:0 0 auto" data-action="toggleFinale" data-chapter="6">' +
     (finaleCollapsed ? "展開結算" : "收起看海報") + '</button></div>';
   var actions = '<div class="q-actions">' +
-    '<button class="act primary wide" data-action="ngplus">進入二周目 NG+' + (cycle + 1) + '<small>保留等級與軍團 · 敵人更強 · 經驗 ×' + (cycle + 2) + '</small></button>' +
+    '<button class="act primary wide" data-action="ngplus">進入二周目 NG+' + (cycle + 1) + '<small>保留等級與軍團 · 護甲不回復（剩 ' + Math.ceil(player.armor) + '）· 敵人更強 · 經驗 ×' + (cycle + 2) + '</small></button>' +
     '<button class="act" data-action="challenge">挑戰模式<small>計時拚 S · 5:00 內</small></button>' +
     '<button class="act wide" data-action="replay">再戰一輪<small>重置等級與影子</small></button>' +
     '<button class="act" data-go="0">回到開頭 ↑</button></div>';
@@ -1456,6 +1472,7 @@ function finaleHTML() {
     '<div class="q-title">討伐完成 <span class="rank">' + rank + '</span> 級獵人</div>' +
     '<div class="q-sub">' + modeLabel + (challenge ? "：用時 " + time + "，S 級門檻 5:00 內、影子 ≥3、零倒下。" : "。") +
     (bestTime !== null ? " 本次開啟最佳通關 " + fmtTime(bestTime) + "。" : "") +
+    (player.armor > 0 ? " 護甲還剩 " + Math.ceil(player.armor) + " / " + player.maxArmor + "。" : " 護甲已破碎，後半程是靠 HP 硬撐的。") +
     (player.qTotal ? " 國考題答對 " + player.qCorrect + " / " + player.qTotal +
       "（" + Math.round(player.qCorrect / player.qTotal * 100) + "%），最高連對 ×" + player.qBest + "。" : "") + '</div>' +
     '<div class="q-sub">' + (player.shadowNames.length
@@ -1543,9 +1560,9 @@ function examHTML(i, st) {
   var urgent = remain <= pd.limit * 0.3;
   var skillName = { attack:"攻擊", skill:"影刃", domain:"君王領域", defend:"防禦", potion:"藥水回血" }[pd.action];
   var judgeNote = pd.action === "defend"
-    ? "答對減傷回 MP · 答錯吃滿傷害"
+    ? "答對減傷回 MP（不補護甲）· 答錯吃滿傷害"
     : pd.action === "potion"
-    ? "答對越快回越多 · 答錯效果減半"
+    ? "答對越快回越多（只回 HP、不補護甲）· 答錯效果減半"
     : "答對越快傷害越高 · 答錯被反擊";
   var streakNote = (player.qStreak >= 2 && pd.action !== "defend" && pd.action !== "potion")
     ? " · 連續答對 ×" + player.qStreak + "（傷害 +" + Math.min(40, player.qStreak * 8) + "%）" : "";
@@ -1569,7 +1586,7 @@ function gainExp(amount) {
     player.exp -= player.expNext;
     player.lv++;
     player.expNext = Math.round(player.expNext * 1.35);
-    player.maxHp += 22; player.maxMp += 8;
+    player.maxHp += 22; player.maxMp += 8; /* 升級不補護甲 */
     player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.45);
     player.mp = player.maxMp;
     leveled = true;
@@ -1615,9 +1632,18 @@ function enemyTurn(i, token) {
     total += d;
   }
   st.defending = false; st.defendMult = 0.25;
-  player.hp -= total;
+  /* 護甲機制：傷害先扣護甲，護甲扣完、溢出的部分才扣 HP。
+     護甲沒了就是沒了——防禦、藥水、升級、復活、進二周目都不回復 */
+  var absorbed = Math.min(player.armor, total);
+  player.armor -= absorbed;
+  var armorBroke = absorbed > 0 && player.armor <= 0; /* 剛好擋到歸零也算碎 */
+  var hpDamage = total - absorbed;
+  player.hp -= hpDamage;
   if (!wasDefending) player.combo = 0; /* 正確防禦保住連擊 */
-  SFX.hurt(); hurtFlash();
+  if (armorBroke) SFX.armorBreak();
+  else if (absorbed > 0) SFX.armor();
+  if (hpDamage > 0) SFX.hurt();
+  hurtFlash(hpDamage === 0);
 
   if (player.hp <= 0) {
     deaths++;
@@ -1625,20 +1651,32 @@ function enemyTurn(i, token) {
     /* 先停在倒下回顧：把這一題的題目、正解與解析攤開給玩家看完，
        按下確認後才原地復活（第一次）或全部重來（第二次），不直接跳走 */
     deathReview = { chapter:i, second:deaths >= 2, enemyName:q.name,
-                    damage:total, heavy:heavy, review:st.lastReview || null, at:Date.now() };
+                    damage:total, absorbed:absorbed, hpDamage:hpDamage,
+                    heavy:heavy, review:st.lastReview || null, at:Date.now() };
     st.busy = true;
     SFX.fail();
     renderAll();
     showDeathReview();
     return;
   } else {
+    var armorNote = hpDamage === 0 && armorBroke
+      ? "，護甲全數擋下，<b>HP 無損</b>——但護甲也<b>碎了</b>，沒了就是沒了，不會再回復，之後傷害直接扣 HP"
+      : hpDamage === 0
+      ? "，護甲全數擋下，<b>HP 無損</b>（護甲剩 <b>" + Math.ceil(player.armor) + "</b>）"
+      : absorbed > 0
+      ? "，護甲抵擋 <b>" + absorbed + "</b> 後<b>破碎</b>，HP -<b>" + hpDamage + "</b>。護甲沒了就是沒了，不會再回復，之後傷害直接扣 HP"
+      : "";
     st.log += "<br><b>" + q.name + "</b> " + (heavy ? "蓄力重擊落下" : "反擊" + (hits === 2 ? "連擊" : "")) +
-              "，你受到 <b>" + total + "</b> 傷害" +
+              "，你受到 <b>" + total + "</b> 傷害" + armorNote +
               (wasDefending ? "——防禦成功，減傷 " + Math.round((1 - defendMult) * 100) + "%，卸掉了大半力道。" : heavy ? "——這一擊本該防禦的！" : "。");
     st.turn++; st.intent = intentFor(i, st.turn);
   }
   st.busy = false;
   renderAll();
+  if (player.hp > 0 && absorbed > 0) {
+    floater(i, armorBroke ? "護甲破碎！" : "護甲 -" + absorbed, armorBroke ? "armor-break" : "armor");
+    if (armorBroke) toast("系統：護甲破碎", "護甲沒了就是沒了，不會再回復——之後傷害直接扣 HP");
+  }
   if (heavy && player.hp > 0) hitFeedback(i, false, true);
 }
 
@@ -1653,6 +1691,7 @@ function showDeathReview() {
   else if (r.timeout) cause = actionName + "判定逾時未作答，" + dr.enemyName + " 反擊 " + dr.damage + " 傷害，HP 歸零。";
   else if (!r.correct) cause = actionName + "判定答錯，" + dr.enemyName + " 反擊 " + dr.damage + " 傷害，HP 歸零。";
   else cause = "這題答對了，但 " + dr.enemyName + " 的反擊仍造成 " + dr.damage + " 傷害，HP 歸零。";
+  if (dr.absorbed > 0) cause += "（護甲抵擋了 " + dr.absorbed + " 後破碎，溢出的 " + dr.hpDamage + " 直接打穿 HP。）";
   var qHTML = "";
   if (r) {
     qHTML = '<div class="death-qbox"><span class="exam-tag">' + r.subject + ' · ' + r.poolLabel + '</span>' +
@@ -1677,7 +1716,7 @@ function showDeathReview() {
       ? "復活機會已用完。按下確認後全部重來：等級、影子、海報封印與周目全部重置" +
         (challenge ? "，挑戰計時重新開始" : "") + "。"
       : "系統強制重啟：原地復活，HP 回復 55%，" + dr.enemyName +
-        " 也會恢復。<b>復活機會用完——再倒下一次，全部重來。</b>") + '</div>' +
+        " 也會恢復；護甲不會回復，維持破碎狀態。<b>復活機會用完——再倒下一次，全部重來。</b>") + '</div>' +
     '<button class="act primary" data-action="deathConfirm" data-chapter="' + dr.chapter + '">' +
     (dr.second ? "看完了，全部重來" : "看完了，原地復活繼續戰鬥") + '</button></div>';
   el.classList.add("show");
@@ -1714,7 +1753,7 @@ function confirmDeath() {
   st.turn = 0; st.intent = intentFor(dr.chapter, 0);
   st.busy = false;
   st.log = "你倒下了……系統強制重啟：<b>玩家不允許在此停止。</b>HP 回復 55%，" + q.name +
-           " 也恢復了。<b>復活機會已用完——再倒下一次，全部重來。</b>" +
+           " 也恢復了；護甲維持破碎、不會回復。<b>復活機會已用完——再倒下一次，全部重來。</b>" +
            (r ? "<br>倒下那題正解 <b>" + "ABCD"[r.answer] + "．" + r.options[r.answer] + "</b>" +
                 (r.explain ? "。" + r.explain : "。") : "") +
            "<br>讀好牠的下一擊預告再上。";
@@ -1899,7 +1938,7 @@ function doAction(action, i, opt) {
       cycle++; challenge = false;
       freshState(true);
       toast("系統：二周目 NG+" + cycle + " 開始",
-            "保留 LV." + player.lv + " 與影子軍團 · 敵人血量大幅提升 · 經驗 ×" + expMult());
+            "保留 LV." + player.lv + " 與影子軍團 · 護甲不回復（剩 " + Math.ceil(player.armor) + "）· 敵人血量大幅提升 · 經驗 ×" + expMult());
     } else if (action === "challenge") {
       cycle = 0; challenge = true;
       freshState(false);
