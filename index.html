@@ -40,9 +40,11 @@
   #stage{
     position:fixed;z-index:2;left:50%;
     bottom:calc(6px + var(--bot));
-    height:41svh;aspect-ratio:2/3;max-width:94vw;
+    width:min(56vw,calc(35svh * 2 / 3));width:min(56vw,calc(35dvh * 2 / 3));
+    aspect-ratio:2/3;max-width:94vw;
     transform-style:preserve-3d;pointer-events:none;
     will-change:transform;
+    transition:width .35s ease,opacity .35s ease;
   }
   #glow{
     position:absolute;inset:-14% -18%;z-index:-1;opacity:0;
@@ -105,20 +107,6 @@
   #expFill{background:linear-gradient(90deg,#7c3aed,#c084fc)}
   #hud .chip{font-size:.78rem;font-weight:600;white-space:nowrap;color:#dbeafe}
   #hud.shake{animation:shake .35s}
-  @media(max-width:560px){
-    header{gap:4px 6px;padding-left:12px;padding-right:12px}
-    header .brand{font-size:.72rem;letter-spacing:.16em}
-    #soundBtn,#bgmBtn{padding:6px 10px;font-size:.78rem;min-height:38px}
-    .act{min-height:58px;font-size:.98rem;padding:8px 4px}
-    .act small{font-size:.7rem}
-    .q-actions{gap:9px}
-    #rail button{width:44px;height:44px}
-    #counter{font-size:.72rem}
-    #hud{gap:6px;padding:6px 8px}
-    #hud .chip{font-size:.72rem}
-    .bar label{font-size:.56rem}
-  }
-
   /* ---------- progress rail ---------- */
   #rail{
     position:fixed;z-index:6;right:6px;top:50%;transform:translateY(-50%);
@@ -137,7 +125,7 @@
   /* ---------- chapters ---------- */
   main{position:relative;z-index:3}
   section{
-    height:100svh;position:relative;pointer-events:none;
+    height:100svh;height:100dvh;position:relative;pointer-events:none;
     padding:calc(112px + var(--top)) 50px 0 22px;
   }
   .txt{will-change:transform,opacity;max-width:35em}
@@ -196,7 +184,7 @@
   .ehp label{display:flex;justify-content:space-between;font-size:.66rem;letter-spacing:.14em;color:#c4b5fd;font-family:"Cinzel",serif;margin-bottom:2px}
 
   .q-log{
-    margin-top:10px;min-height:2.5em;font-size:.88rem;line-height:1.55;color:#dbeafe;
+    margin-top:10px;min-height:2.5em;font-size:.96rem;line-height:1.6;color:#dbeafe;
     border-top:1px solid rgba(125,211,252,.22);padding-top:8px;
   }
   .q-log b{color:#f0abfc}
@@ -244,13 +232,15 @@
   .rank{font-family:"Cinzel",serif;font-size:2rem;font-weight:700;color:#f0abfc;text-shadow:0 0 18px rgba(217,70,239,.8)}
 
   .floater{
-    position:absolute;z-index:3;pointer-events:none;font-family:"Cinzel",serif;font-weight:700;
-    font-size:1.3rem;color:#f0abfc;text-shadow:0 2px 10px rgba(0,0,0,.7);
-    animation:floatUp .95s ease-out forwards;
+    position:absolute;z-index:5;pointer-events:none;font-family:"Cinzel","Noto Serif TC",serif;font-weight:900;
+    font-size:2.15rem;letter-spacing:.04em;white-space:nowrap;color:#f0abfc;
+    text-shadow:0 0 18px rgba(217,70,239,.85),0 3px 0 rgba(40,8,64,.9),0 5px 16px rgba(0,0,0,.85);
+    animation:floatUp 1.15s ease-out forwards;
   }
-  .floater.crit{color:#fde68a;font-size:1.65rem}
-  .floater.heal{color:#6ee7b7}
-  @keyframes floatUp{0%{opacity:0;transform:translateY(8px) scale(.8)}18%{opacity:1}100%{opacity:0;transform:translateY(-46px) scale(1.05)}}
+  .floater.crit{color:#fde68a;font-size:2.75rem;text-shadow:0 0 22px rgba(245,158,11,.95),0 3px 0 rgba(69,26,3,.9),0 5px 16px rgba(0,0,0,.85)}
+  .floater.miss{color:#fda4af;font-size:2.5rem;letter-spacing:.14em;text-shadow:0 0 20px rgba(244,63,94,.9),0 3px 0 rgba(76,5,25,.9),0 5px 16px rgba(0,0,0,.85)}
+  .floater.heal{color:#6ee7b7;font-size:2.15rem;text-shadow:0 0 18px rgba(52,211,153,.85),0 3px 0 rgba(2,44,34,.9),0 5px 16px rgba(0,0,0,.85)}
+  @keyframes floatUp{0%{opacity:0;transform:translate(-50%,10px) scale(.65)}16%{opacity:1;transform:translate(-50%,0) scale(1.12)}30%{transform:translate(-50%,-6px) scale(1)}100%{opacity:0;transform:translate(-50%,-58px) scale(1.04)}}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
 
   .hint{
@@ -292,27 +282,32 @@
   /* ---------- 國考題判定（攻擊 / 防禦 / 藥水） ---------- */
   .exam{margin-top:10px;border-top:1px solid rgba(125,211,252,.3);padding-top:10px}
   .exam-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .exam-tag{font-size:.72rem;font-weight:900;letter-spacing:.18em;color:#0b1026;background:linear-gradient(90deg,#7dd3fc,#c084fc);padding:3px 10px;border-radius:99px}
-  .exam-meta{font-size:.78rem;color:#b9c4f2;font-weight:700}
-  .exam-time{margin-left:auto;font-family:"Cinzel",serif;font-weight:700;font-size:1.15rem;color:#fff;white-space:nowrap}
+  .exam-tag{font-size:.8rem;font-weight:900;letter-spacing:.14em;color:#0b1026;background:linear-gradient(90deg,#7dd3fc,#c084fc);padding:4px 11px;border-radius:99px}
+  .exam-meta{font-size:.88rem;color:#b9c4f2;font-weight:700;line-height:1.45}
+  .exam-time{margin-left:auto;font-family:"Cinzel",serif;font-weight:700;font-size:1.4rem;color:#fff;white-space:nowrap}
   .exam-time.urgent{color:#fda4af;text-shadow:0 0 12px rgba(244,63,94,.8)}
   .exam-track{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:8px 0 10px}
   .exam-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#a78bfa,#e879f9)}
   .exam-track i.urgent{background:linear-gradient(90deg,#e11d48,#fb7185)}
-  .exam-q{font-size:1.02rem;font-weight:700;line-height:1.65;color:#fff}
-  .exam-opts{display:grid;gap:8px;margin-top:10px}
+  .exam-q{font-size:1.24rem;font-weight:800;line-height:1.6;color:#fff}
+  .exam-opts{display:grid;gap:9px;margin-top:12px}
   .exam-opt{
-    min-height:54px;text-align:left;padding:10px 14px;border-radius:6px;font-size:.95rem;line-height:1.5;font-weight:600;
+    min-height:60px;text-align:left;padding:12px 15px;border-radius:6px;font-size:1.08rem;line-height:1.5;font-weight:600;
     color:#eef2ff;background:rgba(15,23,42,.65);border:1px solid rgba(125,211,252,.45);
     transition:background .15s,transform .15s;
   }
-  .exam-opt b{font-family:"Cinzel",serif;color:#7dd3fc;margin-right:8px}
+  .exam-opt b{font-family:"Cinzel",serif;font-size:1.15rem;color:#7dd3fc;margin-right:9px}
   .exam-opt:hover{background:rgba(76,29,149,.75);transform:translateY(-1px)}
   .exam-opt:active{transform:translateY(1px)}
-  .enemy.compact .trait{display:none}
+  .enemy.compact .trait,.enemy.compact .intent{display:none}
   .enemy.compact .portrait{flex:0 0 44px;width:44px;height:44px}
   .enemy.compact .portrait svg{width:34px;height:34px}
-  @media(max-width:560px){ .exam-opt{min-height:52px;font-size:.96rem;padding:8px 12px} .exam-q{font-size:.98rem} }
+  @media(max-width:859px){
+    .exam{margin-top:8px;padding-top:9px}
+    .exam-q{font-size:1.3rem;line-height:1.58}
+    .exam-opt{min-height:62px;font-size:1.12rem;padding:11px 13px}
+    .exam-meta{font-size:.86rem}
+  }
 
   /* ---------- 打擊感 ---------- */
   #critFlash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .4s;
@@ -330,10 +325,10 @@
     text-shadow:0 0 16px rgba(245,158,11,.85),0 2px 8px rgba(0,0,0,.8);
     animation:comboPop .8s ease-out forwards;
   }
-  .combo-pop b{display:block;font-size:2rem;line-height:1}
-  .combo-pop span{font-size:.68rem;letter-spacing:.34em;color:#f0abfc}
+  .combo-pop b{display:block;font-size:2.7rem;line-height:1}
+  .combo-pop span{font-size:.78rem;letter-spacing:.34em;color:#f0abfc}
   @keyframes comboPop{0%{opacity:0;transform:scale(1.9) rotate(-4deg)}22%{opacity:1;transform:scale(1) rotate(0)}72%{opacity:1}100%{opacity:0;transform:translateY(-14px) scale(.96)}}
-  .floater.crit{animation:floatUp .95s ease-out forwards}
+  .floater.crit{animation:floatUp 1.15s ease-out forwards}
 
   /* ---------- 影子軍團（畫面邊緣跟隨） ---------- */
   #shadowArmy{
@@ -377,7 +372,7 @@
   }
 
   @media(min-width:860px){
-    #stage{left:68%;bottom:auto;top:50%;height:86svh;max-width:44vw}
+    #stage{left:68%;bottom:auto;top:50%;width:min(44vw,calc(86svh * 2 / 3));width:min(44vw,calc(86dvh * 2 / 3));max-width:44vw}
     header{padding-left:28px;padding-right:28px}
     #hud{flex:0 1 620px;margin-left:auto}
     #soundBtn{margin-left:0}
@@ -392,7 +387,57 @@
     #toast{left:auto;right:28px;bottom:auto;top:calc(86px + var(--top));transform:translateY(-14px)}
     #toast.show{transform:translateY(0)}
   }
-  @media(max-width:560px){ section{padding-top:calc(152px + var(--top))} }
+  /* ---------- 手機比例：內容佔上段、海報佔下段，答題時題目優先 ---------- */
+  @media(max-width:859px){
+    header{gap:4px 6px;padding:calc(6px + var(--top)) 10px 6px}
+    header .brand{font-size:.68rem;letter-spacing:.12em}
+    #soundBtn,#bgmBtn{padding:5px 9px;font-size:.76rem;min-height:36px}
+    #counter{display:none}
+    #hud{gap:6px;padding:6px 8px}
+    #hud .lvbadge{font-size:.8rem}
+    #hud .chip{font-size:.7rem}
+    .bar{min-width:36px}
+    .bar label{font-size:.54rem}
+    section{padding:calc(100px + var(--top)) 34px 0 12px}
+    .txt{max-width:none}
+    .lv{font-size:.68rem;margin-bottom:4px}
+    h1{font-size:1.55rem}
+    section p{font-size:.88rem;line-height:1.5;margin-top:5px}
+    .quest{max-width:none;margin-top:10px;padding:11px 12px 12px}
+    .q-head{margin-bottom:7px}
+    .q-title{font-size:1.08rem}
+    .q-sub{font-size:.86rem}
+    .enemy{gap:10px}
+    .portrait{flex-basis:52px;width:52px;height:52px}
+    .portrait svg{width:41px;height:41px}
+    .enemy .name{font-size:1.02rem}
+    .enemy .trait{font-size:.82rem;line-height:1.4}
+    .intent{font-size:.8rem}
+    .q-log{font-size:.94rem;line-height:1.55;min-height:2.2em;margin-top:8px;padding-top:7px}
+    .q-actions{gap:8px;margin-top:9px}
+    .act{min-height:56px;font-size:.98rem;padding:7px 3px}
+    .act small{font-size:.68rem}
+    #rail{right:1px;gap:0}
+    #rail button{width:28px;height:34px}
+    #toast{max-width:94vw;font-size:.95rem;padding:10px 16px}
+    .hint{margin-top:10px}
+    /* 答題專注模式：收起章節文字與海報，整屏留給題目與選項 */
+    body.exam-mode section{padding-top:calc(96px + var(--top))}
+    body.exam-mode section .lv,body.exam-mode section h1,
+    body.exam-mode section p,body.exam-mode .hint{display:none}
+    body.exam-mode #stage{width:min(34vw,calc(19svh * 2 / 3));width:min(34vw,calc(19dvh * 2 / 3));opacity:.5}
+    body.exam-mode #shadowArmy{opacity:.55}
+    body.exam-mode .quest{
+      max-height:calc(100svh - 112px - var(--bot));max-height:calc(100dvh - 112px - var(--bot));
+      overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    }
+  }
+  @media(max-width:380px){
+    header .brand em{display:none}
+    section{padding-right:30px;padding-left:10px}
+    .act{font-size:.92rem}
+  }
+
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .hint::after,.portrait.hit,#hud.shake,.quest.shake-soft,.quest.shake-hard,.soldier{animation:none}
@@ -446,7 +491,7 @@
 <script>
 /* ================= 章節與任務資料 ================= */
 var CHAPTERS = [
-  { lv:"LV. 00", title:"從零開始",   body:"系統已選中你。完成每日任務、收集影子士兵——戰鬥中所有行動都要答國考題判定：攻擊、防禦、喝藥水皆然，答對越快效果越好，答錯防禦失敗、藥水效果減半。守衛越強題目越難：影狼出基礎題、石像與騎士出中等題、刺客與君王只出難題和你的錯題。捲動前進，把海報一層一層奪回來。", bg:[236,231,221], ink:[34,29,56] },
+  { lv:"LV. 00", title:"從零開始",   body:"系統已選中你。完成每日任務、收集影子士兵——戰鬥中所有行動都要答國考題判定：攻擊、防禦、喝藥水皆然，答對越快效果越好，答錯防禦失敗、藥水效果減半。守衛越強題目越難：影狼出基礎題、石像與騎士出中等題、刺客與君王只出難題和你的錯題。倒下可原地復活一次，第二次倒下就全部重來。捲動前進，把海報一層一層奪回來。", bg:[236,231,221], ink:[34,29,56] },
   { lv:"LV. 01", title:"抬起眼",     body:"別人看見你的起點，你要看見自己的終點。目光先到，腳步才跟得上。",                         bg:[217,211,234], ink:[34,29,56] },
   { lv:"LV. 02", title:"王座在望",   body:"王座沒有捷徑，每一階都算數。坐上去之前，先學會站得穩。",                                   bg:[20,26,61],    ink:[240,234,221] },
   { lv:"LV. 03", title:"影之軍團",   body:"熬過的每一天，都會站到你身後。那些沒人看見的努力，最後都成了你的軍團。",                   bg:[44,21,65],    ink:[240,234,221] },
@@ -1173,10 +1218,10 @@ function floater(chapter, text, cls) {
   var s = document.createElement("span");
   s.className = "floater " + (cls || "");
   s.textContent = text;
-  s.style.left = rand(38, 62) + "%";
-  s.style.top = "34%";
+  s.style.left = "50%";
+  s.style.top = "30%";
   panel.appendChild(s);
-  setTimeout(function () { s.remove(); }, 1000);
+  setTimeout(function () { s.remove(); }, 1200);
 }
 
 /* ================= 任務面板 ================= */
@@ -1334,6 +1379,9 @@ function finaleHTML() {
 }
 
 function renderAll() {
+  /* 答題中切換專注模式（手機版收起章節文字與海報，題目佔滿畫面） */
+  document.body.classList.toggle("exam-mode",
+    quests.some(function (st) { return !!st.pending; }));
   for (var i = 0; i < 7; i++) renderQuest(i);
   renderHUD();
 }
@@ -1392,10 +1440,10 @@ function examHTML(i, st) {
   var urgent = remain <= pd.limit * 0.3;
   var skillName = { attack:"攻擊", skill:"影刃", domain:"君王領域", defend:"防禦", potion:"藥水回血" }[pd.action];
   var judgeNote = pd.action === "defend"
-    ? "答對架起防禦，越快減傷越多、回 MP 越多 · 答錯/逾時防禦失敗、吃滿傷害"
+    ? "答對減傷回 MP · 答錯吃滿傷害"
     : pd.action === "potion"
-    ? "答對回血，越快回越多 · 答錯/逾時藥水效果減半"
-    : "答對越快傷害越高 · 答錯/逾時被反擊";
+    ? "答對越快回越多 · 答錯效果減半"
+    : "答對越快傷害越高 · 答錯被反擊";
   var streakNote = (player.qStreak >= 2 && pd.action !== "defend" && pd.action !== "potion")
     ? " · 連續答對 ×" + player.qStreak + "（傷害 +" + Math.min(40, player.qStreak * 8) + "%）" : "";
   return '<div class="exam">' +
@@ -1470,12 +1518,28 @@ function enemyTurn(i, token) {
 
   if (player.hp <= 0) {
     deaths++;
+    if (deaths >= 2) {
+      /* 第二次倒下：復活機會已用完，全部重來（等級、影子、封印、周目全重置；
+         挑戰模式保留模式本身，計時重新開始） */
+      cycle = 0;
+      freshState(false);
+      if (challenge) startTime = Date.now();
+      armyKey = "";
+      SFX.fail(); hurtFlash();
+      renderAll();
+      toast("系統：第二次倒下，全部重來",
+            "復活機會已用完 · 等級、影子與封印全部重置" + (challenge ? " · 挑戰計時重新開始" : ""));
+      main.children[0].scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    /* 第一次倒下：原地復活，敵人也恢復；之後再倒下就全部重來 */
     player.hp = Math.round(player.maxHp * 0.55);
     player.mp = player.maxMp;
     st.enemyHp = st.maxHp;
     st.turn = 0; st.intent = intentFor(i, 0);
-    st.log = "你倒下了……系統強制重啟：<b>玩家不允許在此停止。</b>HP 回復 55%，" + q.name + " 也恢復了。讀好牠的下一擊預告再上。";
-    toast("系統：玩家已復活", "倒下次數 " + deaths + " · 蓄力重擊時防禦，防守姿態用影刃");
+    st.log = "你倒下了……系統強制重啟：<b>玩家不允許在此停止。</b>HP 回復 55%，" + q.name +
+             " 也恢復了。<b>復活機會已用完——再倒下一次，全部重來。</b>讀好牠的下一擊預告再上。";
+    toast("系統：玩家已復活", "復活機會已用完 · 再倒下一次全部重來");
     SFX.fail();
   } else {
     st.log += "<br><b>" + q.name + "</b> " + (heavy ? "蓄力重擊落下" : "反擊" + (hits === 2 ? "連擊" : "")) +
@@ -1553,7 +1617,7 @@ function resolveAnswer(i, chosen) {
   if (!correct) {
     player.qStreak = 0;
     player.combo = 0;
-    var wrongFloat = timeout ? "TIME UP" : "MISS", wrongCls = "";
+    var wrongFloat = timeout ? "TIME UP" : "MISS", wrongCls = "miss";
     if (action === "defend") {
       st.defending = false; st.defendMult = 0.25;
       st.log = (timeout ? "<b>逾時！</b>來不及架起防禦，架勢全開。" : "<b>答錯！</b>防禦架勢被看破。") +
@@ -1697,7 +1761,7 @@ function doAction(action, i, opt) {
     } else {
       st.trainCombo = 0;
       st.log = "系統：節奏亂了，這組不算。等指針進紫區再按，亂按只會浪費體力。";
-      SFX.fail(); floatText = "MISS";
+      SFX.fail(); floatText = "MISS"; floatCls = "miss";
     }
     /* 越接近完成，指針越快、紫區越窄，位置每組重抽 */
     st.targetWidth = Math.max(17, 26 - st.reps * 0.75);
